@@ -1,6 +1,19 @@
 {
   "history": [
     {
+      "date": "2026-11-29T20:33:06.856Z",
+      "version": "1.72",
+      "added": [
+        "КАМА"
+      ],
+      "removed": [],
+      "updated": [],
+      "versionChange": {
+        "from": "1.71",
+        "to": "1.72"
+      }
+    },
+    {
       "date": "2026-11-29T19:40:24.783Z",
       "version": "1.71",
       "added": [
