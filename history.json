@@ -1,6 +1,19 @@
 {
   "history": [
     {
+      "date": "2026-11-29T22:36:19.031Z",
+      "version": "1.73",
+      "added": [
+        "ИСКАТЕЛЬ"
+      ],
+      "removed": [],
+      "updated": [],
+      "versionChange": {
+        "from": "1.72",
+        "to": "1.73"
+      }
+    },
+    {
       "date": "2026-11-29T20:33:06.856Z",
       "version": "1.72",
       "added": [
