@@ -1,6 +1,33 @@
 {
   "history": [
     {
+      "date": "2026-11-30T19:32:03.003Z",
+      "version": "1.74",
+      "added": [
+        "ОДУВАНЧИК"
+      ],
+      "removed": [],
+      "updated": [
+        {
+          "name": "МАК ДЕД ФЛАЙ 450",
+          "fields": [
+            {
+              "uk": "Тип (категорія)",
+              "en": "Type (category)"
+            },
+            {
+              "uk": "Теги",
+              "en": "Tags"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.73",
+        "to": "1.74"
+      }
+    },
+    {
       "date": "2026-11-29T22:36:19.031Z",
       "version": "1.73",
       "added": [
