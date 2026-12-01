@@ -1,5 +1,5 @@
 {
-   "version": "1.77",
+   "version": "1.78",
   "ua": [
     {
       "id": "neptun",
@@ -13781,10 +13781,10 @@
 },
        {
     "id": "mobidik",
-    "img": "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/mobidik.jpg",
+    "img": "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/mobidik_v2.jpg",
     "imgs": [
-      "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/mobidik-2.jpg",
-      "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/mobidik-3.jpg"
+      "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/mobidik_v2-2.jpg",
+      "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/mobidik_v2-3.jpg"
     ],
     "n": "МОБІДІК",
     "nr": "MOBIDIK",
