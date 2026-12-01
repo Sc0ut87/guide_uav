@@ -1,6 +1,106 @@
 {
   "history": [
     {
+      "date": "2026-12-01T21:30:29.380Z",
+      "version": "1.81",
+      "added": [
+        "ИРТ-СКАУТ",
+        "УТКА-2"
+      ],
+      "removed": [],
+      "updated": [
+        {
+          "name": "ЗАСТАВА",
+          "fields": [
+            {
+              "uk": "Головне фото",
+              "en": "Main photo"
+            },
+            {
+              "uk": "Назва (укр)",
+              "en": "Name (UK)"
+            },
+            {
+              "uk": "Назва (англ)",
+              "en": "Name (EN)"
+            },
+            {
+              "uk": "Тип (опис)",
+              "en": "Type (description)"
+            },
+            {
+              "uk": "Дальність",
+              "en": "Range"
+            },
+            {
+              "uk": "Навантаження",
+              "en": "Payload"
+            },
+            {
+              "uk": "Маса",
+              "en": "Weight"
+            },
+            {
+              "uk": "Швидкість",
+              "en": "Speed"
+            },
+            {
+              "uk": "Розмах крила",
+              "en": "Wingspan"
+            },
+            {
+              "uk": "Довжина",
+              "en": "Length"
+            },
+            {
+              "uk": "Рік",
+              "en": "Year"
+            },
+            {
+              "uk": "Статус",
+              "en": "Status"
+            },
+            {
+              "uk": "Час польоту",
+              "en": "Flight time"
+            },
+            {
+              "uk": "Модифікації",
+              "en": "Modifications"
+            },
+            {
+              "uk": "Опис",
+              "en": "Description"
+            },
+            {
+              "uk": "Характеристики",
+              "en": "Features"
+            },
+            {
+              "uk": "Галерея фото",
+              "en": "Photo gallery"
+            },
+            {
+              "uk": "Висота",
+              "en": "Altitude"
+            },
+            {
+              "uk": "Двигун",
+              "en": "Engine"
+            },
+            {
+              "uk": "Країна",
+              "en": "Country"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.80",
+        "to": "1.81"
+      }
+    },
+    {
       "date": "2026-12-01T20:19:23.942Z",
       "version": "1.80",
       "added": [
