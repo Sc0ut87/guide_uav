@@ -1,6 +1,31 @@
 {
   "history": [
     {
+      "date": "2026-12-01T18:51:23.171Z",
+      "version": "1.78",
+      "added": [],
+      "removed": [],
+      "updated": [
+        {
+          "name": "МОБІДІК",
+          "fields": [
+            {
+              "uk": "Головне фото",
+              "en": "Main photo"
+            },
+            {
+              "uk": "Галерея фото",
+              "en": "Photo gallery"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.77",
+        "to": "1.78"
+      }
+    },
+    {
       "date": "2026-12-01T18:28:41.852Z",
       "version": "1.77",
       "added": [
