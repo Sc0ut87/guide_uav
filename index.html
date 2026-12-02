@@ -1536,6 +1536,39 @@ body.theme-tactical .modal-content{
 body.theme-tactical .modal{
     background:rgba(0,0,0,0.85) !important;
 }
+/* Рамки для кнопок, перемикачів, випадаючих списків у налаштуваннях */
+body.theme-tactical .modal-content .theme-dropdown-toggle,
+body.theme-tactical .modal-content .theme-dropdown-menu,
+body.theme-tactical .modal-content .switch .slider,
+body.theme-tactical .modal-content button,
+body.theme-tactical .modal-content .settings-btn,
+body.theme-tactical .modal-content .btn-icon {
+    border: 1px solid #5a6e3a !important;
+}
+
+/* Наведення: світліша рамка */
+body.theme-tactical .modal-content .theme-dropdown-toggle:hover,
+body.theme-tactical .modal-content button:hover {
+    border-color: #a3b18a !important;
+}
+
+/* Активні елементи (наприклад, вибрана тема) */
+body.theme-tactical .modal-content .theme-dropdown-menu button.active {
+    background: #3a4a2a !important;
+    color: #ffffff !important;
+    border: 2px solid #a3b18a !important;
+}
+
+/* Рамка для модального вікна */
+body.theme-tactical .modal-content {
+    border: 2px solid #5a6e3a !important;
+}
+
+/* Кнопка "Закрити" */
+body.theme-tactical .modal-content .btn-close,
+body.theme-tactical .modal-content button[onclick*="close"] {
+    border: 1px solid #5a6e3a !important;
+}
 
 /* Orange-Gradient */
 body.theme-orange-gradient .modal-content{
@@ -2692,7 +2725,28 @@ body.density-comfortable .search {
 .cheatsheet-app .item-header-left { display: flex; align-items: center; gap: 8px; flex: 1; }
 .cheatsheet-app .item-arrow { color: var(--cs-text-muted); font-size: 10px; transition: transform 0.2s; }
 .cheatsheet-app .item-card.open .item-arrow { transform: rotate(90deg); color: var(--cs-accent); }
-.cheatsheet-app .btn-star { background: none; border: none; font-size: 18px; color: var(--cs-border); padding: 0 0 0 8px; cursor: pointer; }
+.cheatsheet-app .btn-star {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #ffffff;  /* ← білий колір для темних тем */
+    padding: 0 0 0 8px;
+    cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5); /* тінь для кращої видимості */
+}
+
+/* Для світлих тем (light, blue) — темні зірки */
+body.theme-light .cheatsheet-app .btn-star,
+body.theme-blue .cheatsheet-app .btn-star {
+    color: #000000;
+    text-shadow: none;
+}
+
+/* Активна (заповнена) зірка — жовта, як і раніше */
+.cheatsheet-app .item-card.fav .btn-star {
+    color: #fbbf24 !important; /* жовтий */
+    text-shadow: 0 0 5px rgba(251, 191, 36, 0.5);
+}
 .cheatsheet-app .item-card.fav .btn-star { color: var(--cs-accent); }
 
 .cheatsheet-app .item-content { display: none; padding: 0 14px 14px 30px; font-size: 13px; color: var(--cs-text-muted); }
@@ -3517,75 +3571,57 @@ body.theme-coal #filterDropdownMenu button {
     margin-bottom: 0px !important; 
 }
 
-/* 2. ДЛЯ ТЕМИ "ТАКТИЧНА" — зелена рамка, БЕЗ ФОНУ */
+/* ============================================================ */
+/* ВИПАДАЮЧЕ МЕНЮ ФІЛЬТРІВ — БЕЗ ПОДВІЙНИХ РАМОК                */
+/* ============================================================ */
+
+/* 1. ДЛЯ ТЕМИ "ТАКТИЧНА" — тільки нижня лінія у кнопок, без повної рамки */
 body.theme-tactical #filterDropdownMenu button {
-    border: 1px solid #4a5d23 !important;
+    border: none !important;
+    border-bottom: 1px solid #4a5d23 !important;
     background: transparent !important;
-    margin-bottom: 0px !important; 
+    margin-bottom: 0px !important;
 }
 
-/* 3. ДЛЯ АКТИВНОЇ КНОПКИ В ЦИХ ТЕМАХ */
-body.theme-coal #filterDropdownMenu button.active {
-    border-color: #ffd700 !important;
-    background: rgba(255, 215, 0, 0.15) !important;
-}
-
-body.theme-tactical #filterDropdownMenu button.active {
-    border-color: #a3a3a3 !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* === ЦЕНТРУВАННЯ КНОПОК === */
-#filterDropdownMenu button {
-    text-align: center !important;
-    justify-content: center !important;
-    display: flex !important;
-    align-items: center !important;
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-}
-
-/* === УНІВЕРСАЛЬНА ПІДСВІТКА ПРИ НАВЕДЕННІ === */
-#filterDropdownMenu button:hover {
-    border-color: #ffffff !important;
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-}
-
-body.theme-tactical #filterDropdownMenu button:hover {
-    border-color: #a3a3a3 !important;
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.15) !important;
-}
-
-body.theme-light #filterDropdownMenu button:hover,
-body.theme-blue #filterDropdownMenu button:hover {
-    border-color: #000000 !important;
-    color: #000000 !important;
-    background: rgba(0, 0, 0, 0.1) !important;
-}
-
-/* === ФІКС ДЛЯ ТЕМНОЇ ТЕМИ (ЗА ЗАМОВЧУВАННЯМ) === */
-body:not([class*="theme-"]) #filterDropdownMenu button {
-    border: 1px solid #555555 !important;
-    background: #1a1a1a !important;
-}
-
-body:not([class*="theme-"]) #filterDropdownMenu button.active {
-    border-color: #ffffff !important;
-    background: #333333 !important;
-    color: #ffffff !important;
-}
-
-body:not([class*="theme-"]) #filterDropdownMenu button:hover {
-    border-color: #888888 !important;
-    background: #2a2a2a !important;
-}
-
-/* Прибираємо подвійні рамки між кнопками у Вугільній та Тактичній */
-body.theme-coal #filterDropdownMenu button:not(:last-child),
-body.theme-tactical #filterDropdownMenu button:not(:last-child) {
+/* Остання кнопка — без нижньої лінії */
+body.theme-tactical #filterDropdownMenu button:last-child {
     border-bottom: none !important;
+}
+
+/* ============================================================ */
+/* ВИПАДАЮЧЕ МЕНЮ ТЕМ — БЕЗ ПОДВІЙНИХ РАМОК (ТАКТИЧНА)          */
+/* ============================================================ */
+
+/* Кнопки всередині меню — тільки нижня лінія, без повної рамки */
+body.theme-tactical .theme-dropdown-menu button {
+    border: none !important;
+    border-bottom: 1px solid rgba(90, 110, 58, 0.3) !important;
+    background: transparent !important;
+    margin-bottom: 0 !important;
+}
+
+/* Остання кнопка — без нижньої лінії */
+body.theme-tactical .theme-dropdown-menu button:last-child {
+    border-bottom: none !important;
+}
+
+/* Активна кнопка — яскравіша рамка і фон */
+body.theme-tactical .theme-dropdown-menu button.active {
+    border: 1px solid #a3b18a !important;
+    background: rgba(90, 110, 58, 0.2) !important;
+    border-radius: 6px;
+}
+
+/* Наведення — легке підсвічування */
+body.theme-tactical .theme-dropdown-menu button:hover {
+    background: rgba(90, 110, 58, 0.3) !important;
+    color: #ffffff !important;
+}
+
+/* Контейнер меню — рамка (щоб було видно межі) */
+body.theme-tactical .theme-dropdown-menu {
+    border: 1px solid #5a6e3a !important;
+    background: #1c2526 !important;
 }
 
 /* ============================================================ */
@@ -3713,18 +3749,48 @@ body.theme-blue #detailFavBtn {
     color: #000000 !important;
     text-shadow: none;
 }
-/* === ЧОРНИЙ ТЕКСТ У ДЕТАЛЯХ ДЛЯ ТЕМИ "СИНЬО-ЖОВТА" === */
+/* === БІЛИЙ ТЕКСТ У ДЕТАЛЯХ ДЛЯ ТЕМИ "СИНЬО-ЖОВТА" === */
+/* Весь текст білий */
+body.theme-silk-blue-yellow .detail h2,
+body.theme-silk-blue-yellow .detail-sub,
 body.theme-silk-blue-yellow .detail-desc,
-body.theme-silk-blue-yellow .spec-v,
-body.theme-silk-blue-yellow .section li {
-    color: #000000 !important;
+body.theme-silk-blue-yellow .section h3,
+body.theme-silk-blue-yellow .section li,
+body.theme-silk-blue-yellow .spec-l,
+body.theme-silk-blue-yellow .spec-v {
+    color: #ffffff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
-/* Заголовки та назви полів також чорні */
-body.theme-silk-blue-yellow .section h3,
+/* Підписи в таблиці трохи м'якші */
 body.theme-silk-blue-yellow .spec-l {
-    color: #000000 !important;
+    opacity: 0.85;
 }
+
+/* Темна підкладка під таблицю */
+body.theme-silk-blue-yellow .spec {
+    background: rgba(10, 20, 45, 0.75) !important;
+}
+
+/* Темна підкладка під опис та списки, щоб текст читався на жовтому */
+body.theme-silk-blue-yellow .detail-desc,
+body.theme-silk-blue-yellow .section {
+    background: rgba(10, 20, 45, 0.55);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+body.theme-silk-blue-yellow .detail {
+    padding-bottom: 100px;
+}
+body.theme-silk-blue-yellow .detail-desc,
+body.theme-silk-blue-yellow .section {
+    border: 1px solid rgba(0, 0, 0, 0.6);
+}
+/* Маркери списків світлі */
+body.theme-silk-blue-yellow .section li::before {
+    color: #ffffff;
+}
+
 /* === СТИЛІ ДЛЯ ЗУМУ КАРТИНКИ === */
 #fullScreenPhotoModal {
     /* Переконуємось, що модальне вікно займає весь екран */
@@ -4003,6 +4069,471 @@ body:not([class*="theme-"]) .card-tags .tag.interceptor {
 body:not([class*="theme-"]) .tag {
     border: 1px solid #D1EDF2 !important;
 }
+/* ============================================================ */
+/* ТЕМА "ТАКТИЧНА" — РАМКИ ТА КОНТРАСТ                          */
+/* ============================================================ */
+
+/* Рамки: оливкові, як у випадаючих меню цієї теми */
+body.theme-tactical .card,
+body.theme-tactical .tab,
+body.theme-tactical .filter,
+body.theme-tactical .view-btn,
+body.theme-tactical .sort-btn,
+body.theme-tactical .search,
+body.theme-tactical .modal-content,
+body.theme-tactical #favTab,
+body.theme-tactical .filters-special .filter {
+    border: 1px solid #5a6e3a !important;
+}
+
+/* Наведення: світліша рамка і легке світіння */
+body.theme-tactical .card:hover,
+body.theme-tactical .tab:hover,
+body.theme-tactical .filter:hover,
+body.theme-tactical .view-btn:hover,
+body.theme-tactical .sort-btn:hover {
+    border-color: #a3b18a !important;
+    box-shadow: 0 6px 20px rgba(90, 110, 58, 0.35);
+}
+
+/* Активні кнопки: яскравіша рамка і світліший фон */
+body.theme-tactical .tab.active,
+body.theme-tactical .filter.active,
+body.theme-tactical .view-btn.active,
+body.theme-tactical .sort-btn.active {
+    background: #3a4a2a !important;
+    color: #ffffff !important;
+    border: 2px solid #a3b18a !important;
+}
+
+/* Заголовок: світліший градієнт */
+body.theme-tactical .header h1 {
+    background: linear-gradient(135deg, #e5e5e5, #a3b18a, #7d9a55) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* Лінії-розділювачі в шапці та між фільтрами */
+body.theme-tactical .header,
+body.theme-tactical .filters-special {
+    border-color: #3f4f2a !important;
+}
+
+/* Деталі: рамки таблиці характеристик */
+body.theme-tactical .spec {
+    border: 1px solid #5a6e3a;
+}
+/* === ТЕМА "ТАКТИЧНА" — НИЖНЯ ПАНЕЛЬ === */
+body.theme-tactical .floating-nav {
+    border: 1px solid #5a6e3a !important;
+    background: #1c2526 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 12px rgba(90, 110, 58, 0.25);
+}
+
+/* Активна кнопка: оливкове світіння замість жовтого */
+body.theme-tactical .nav-btn.active {
+    color: #a3b18a !important;
+}
+body.theme-tactical .nav-btn.active .icon {
+    text-shadow: 0 0 10px rgba(163, 177, 138, 0.8), 0 0 20px rgba(163, 177, 138, 0.4);
+}
+/* ============================================================ */
+/* ПАМ'ЯТКА (CHEATSHEET) — РАМКИ, ФОН, ТЕКСТ                   */
+/* ============================================================ */
+
+/* Основні контейнери пам'ятки */
+.cheatsheet-app .category-group,
+.cheatsheet-app .item-card {
+    border: 1px solid #5a6e3a !important;
+}
+
+/* Наведення: світліша рамка і легке світіння */
+.cheatsheet-app .category-group:hover,
+.cheatsheet-app .item-card:hover {
+    border-color: #a3b18a !important;
+    box-shadow: 0 6px 20px rgba(90, 110, 58, 0.35);
+}
+
+/* Активні/відкриті елементи — напівпрозорий оливковий фон */
+.cheatsheet-app .category-group.active,
+.cheatsheet-app .item-card.open {
+    background: rgba(58, 74, 42, 0.85) !important;
+    border: 2px solid #a3b18a !important;
+}
+
+/* Текст всередині відкритих елементів — світлий */
+.cheatsheet-app .category-group.active .category-header,
+.cheatsheet-app .item-card.open .item-header,
+.cheatsheet-app .item-card.open .item-content,
+.cheatsheet-app .item-card.open .item-content p,
+.cheatsheet-app .item-card.open .item-content ul,
+.cheatsheet-app .item-card.open .item-content li {
+    color: #e5e5e5 !important;
+}
+
+/* Заголовки полів (ОПИС, ПОМИЛКИ) — акцентний колір */
+.cheatsheet-app .item-card.open .field-title {
+    color: #fbbf24 !important;
+}
+
+/* Список помилок — світлий текст */
+.cheatsheet-app .item-card.open ul.mistakes-list li {
+    color: #d4d4d4 !important;
+}
+
+/* Заголовок пам'ятки */
+.cheatsheet-app .cheatsheet-header h1 {
+    background: linear-gradient(135deg, #e5e5e5, #a3b18a, #7d9a55) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* Лінії-розділювачі */
+.cheatsheet-app .cheatsheet-header {
+    border-color: #3f4f2a !important;
+}
+/* ============================================================ */
+/* УНІВЕРСАЛЬНЕ ВИПАДАЮЧЕ МЕНЮ ТЕМ — БЕЗ ПОДВІЙНИХ РАМОК        */
+/* ============================================================ */
+
+/* Кнопки всередині меню — без повної рамки, тільки нижня лінія */
+.theme-dropdown-menu button {
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: transparent !important;
+    margin-bottom: 0 !important;
+}
+
+/* Остання кнопка — без нижньої лінії */
+.theme-dropdown-menu button:last-child {
+    border-bottom: none !important;
+}
+
+/* Активна кнопка — рамка і фон (для виділення) */
+.theme-dropdown-menu button.active {
+    border: 1px solid var(--accent) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 6px;
+}
+
+/* Наведення — легке підсвічування */
+.theme-dropdown-menu button:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Контейнер меню — рамка (щоб було видно межі) */
+.theme-dropdown-menu {
+    border: 1px solid var(--border-color) !important;
+}
+/* ============================================================ */
+/* ВИПАДАЮЧЕ МЕНЮ ТЕМ — ДЛЯ СВІТЛИХ ТЕМ (Світла, Синьо-Біла)    */
+/* ============================================================ */
+
+/* Кнопки всередині меню — темні розділювачі на світлому фоні */
+body.theme-light .theme-dropdown-menu button,
+body.theme-blue .theme-dropdown-menu button {
+    border: none !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important; /* темна лінія */
+    background: transparent !important;
+    color: #1a1a1a !important; /* темний текст */
+}
+
+/* Остання кнопка — без лінії */
+body.theme-light .theme-dropdown-menu button:last-child,
+body.theme-blue .theme-dropdown-menu button:last-child {
+    border-bottom: none !important;
+}
+
+/* Активна кнопка — темна рамка і світло-сірий фон */
+body.theme-light .theme-dropdown-menu button.active,
+body.theme-blue .theme-dropdown-menu button.active {
+    border: 1px solid #1a1a1a !important;
+    background: rgba(0, 0, 0, 0.08) !important;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+/* Наведення — легке підсвічування */
+body.theme-light .theme-dropdown-menu button:hover,
+body.theme-blue .theme-dropdown-menu button:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+    color: #000000 !important;
+}
+
+/* Контейнер меню — темна рамка на білому фоні */
+body.theme-light .theme-dropdown-menu,
+body.theme-blue .theme-dropdown-menu {
+    border: 1px solid #1a1a1a !important;
+    background: #ffffff !important;
+}
+/* ============================================================ */
+/* ПАМ'ЯТКА — НАСИЧЕНИЙ ГРАДІЄНТНИЙ ФОН (Захід Сонця)          */
+/* ============================================================ */
+
+body.theme-sunset-military .cheatsheet-app {
+    /* Градієнт: темно-оливковий → золотисто-коричневий, але не світлий */
+    background: linear-gradient(135deg, #2a2418 0%, #4a4028 40%, #6b5f3a 100%) !important;
+    color: #f1f5f9 !important; /* Світлий текст */
+}
+
+/* Картки — напівпрозорий темний фон з золотою рамкою */
+body.theme-sunset-military .cheatsheet-app .category-group,
+body.theme-sunset-military .cheatsheet-app .item-card {
+    border: 1px solid rgba(194, 178, 128, 0.3) !important; /* Напівпрозора золота рамка */
+    background: rgba(20, 10, 5, 0.6) !important; /* Темний напівпрозорий фон */
+    backdrop-filter: blur(6px);
+}
+
+/* Наведення — яскравіша рамка */
+body.theme-sunset-military .cheatsheet-app .category-group:hover,
+body.theme-sunset-military .cheatsheet-app .item-card:hover {
+    border-color: #c2b280 !important;
+    box-shadow: 0 6px 20px rgba(194, 178, 128, 0.2);
+}
+
+/* Відкриті елементи — трохи світліший фон, але все ще темний */
+body.theme-sunset-military .cheatsheet-app .category-group.active,
+body.theme-sunset-military .cheatsheet-app .item-card.open {
+    background: rgba(40, 30, 15, 0.85) !important;
+    border: 2px solid #c2b280 !important;
+}
+
+/* Текст всередині — світлий */
+body.theme-sunset-military .cheatsheet-app .item-card.open .item-content,
+body.theme-sunset-military .cheatsheet-app .item-card.open .item-content p,
+body.theme-sunset-military .cheatsheet-app .item-card.open .item-content ul,
+body.theme-sunset-military .cheatsheet-app .item-card.open .item-content li {
+    color: #e5e5e5 !important;
+}
+
+/* Заголовки полів (ОПИС, ПОМИЛКИ) — золоті */
+body.theme-sunset-military .cheatsheet-app .item-card.open .field-title {
+    color: #c2b280 !important;
+    font-weight: 700;
+}
+
+/* Шапка пам'ятки — темна з золотою лінією */
+body.theme-sunset-military .cheatsheet-app .cheatsheet-header {
+    background: rgba(20, 10, 5, 0.8) !important;
+    border-bottom: 1px solid #c2b280 !important;
+}
+/* ============================================================ */
+/* КАЛЬКУЛЯТОР СКИДУ — КНОПКИ РЕЖИМУ ТА РЕЗУЛЬТАТИ (ТАКТИЧНА)  */
+/* ============================================================ */
+
+/* 1. Базовий стиль для обох кнопок (неактивні) */
+body.theme-tactical #btn-mode-move,
+body.theme-tactical #btn-mode-hover {
+    background: var(--bg-secondary) !important; /* Темний фон */
+    color: var(--text-secondary) !important; /* Сірий текст */
+    border: 1px solid #5a6e3a !important; /* Оливкова рамка */
+    border-radius: 8px !important;
+    font-weight: 400 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease;
+}
+
+/* 2. Активна кнопка (чітке виділення) */
+body.theme-tactical #btn-mode-move.active,
+body.theme-tactical #btn-mode-hover.active {
+    background: #4a5d23 !important; /* Яскравий оливковий фон */
+    color: #ffffff !important; /* Білий текст */
+    border: 2px solid #a3b18a !important; /* Товща яскрава рамка */
+    box-shadow: 0 0 12px rgba(163, 177, 138, 0.5) !important; /* Світіння */
+    font-weight: 700 !important;
+}
+
+/* 3. Наведення на неактивну кнопку */
+body.theme-tactical #btn-mode-move:hover:not(.active),
+body.theme-tactical #btn-mode-hover:hover:not(.active) {
+    border-color: #a3b18a !important;
+    color: #ffffff !important;
+    background: rgba(90, 110, 58, 0.2) !important;
+}
+
+/* 4. Блок результатів (цифра 71.4 та текст) */
+body.theme-tactical .calc-result {
+    color: #ffffff !important; /* Білий текст */
+}
+
+/* Велика цифра */
+body.theme-tactical .calc-result .big-number,
+body.theme-tactical .calc-result h2,
+body.theme-tactical .calc-result .value {
+    color: #a3b18a !important; /* Оливковий акцент */
+    font-weight: 800;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* Дрібний текст під цифрою */
+body.theme-tactical .calc-result .small-text,
+body.theme-tactical .calc-result p {
+    color: #d4d4d4 !important; /* Світло-сірий */
+}
+/* ============================================================ */
+/* МЕНЮ ФІЛЬТРІВ — ЦЕНТРУВАННЯ ТА ЧИТАБЕЛЬНІСТЬ                  */
+/* ============================================================ */
+
+/* Центрування вмісту кнопок */
+#filterDropdownMenu button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 8px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+}
+
+/* Активний пункт: читабельний текст */
+#filterDropdownMenu button.active {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+/* Космос + Золото: активний пункт із золотим акцентом */
+body.theme-cosmos #filterDropdownMenu button.active {
+    background: rgba(252, 211, 77, 0.2) !important;
+    border: 1px solid #fcd34d !important;
+    color: #fcd34d !important;
+}
+/* Тільки кнопки режиму скиду: активна визначається за інлайн-стилем */
+body.theme-tactical #btn-mode-move[style*="var(--accent-bg)"],
+body.theme-tactical #btn-mode-hover[style*="var(--accent-bg)"] {
+    background: #5a6e3a !important;
+    color: #ffffff !important;
+    border-color: #a3b18a !important;
+    box-shadow: 0 0 10px rgba(163, 177, 138, 0.5);
+}
+/* ============================================================ */
+/* ТАКТИЧНА — ЗЕЛЕНІ РАМКИ ТІЛЬКИ В КАЛЬКУЛЯТОРІ ТА ЖУРНАЛІ       */
+/* ============================================================ */
+
+/* ---- Калькулятор скиду ---- */
+body.theme-tactical .calc-form-group input,
+body.theme-tactical .calc-form-group select,
+body.theme-tactical .calc-form-group[style],
+body.theme-tactical .calc-btn,
+body.theme-tactical .calc-result {
+    border: 1px solid #7d9a55 !important;
+}
+
+/* Перемикач "Боєприпас зі стабілізатором" */
+body.theme-tactical .calc-app .switch .slider {
+    border: 2px solid #7d9a55 !important;
+}
+
+/* Кнопки режиму скиду (неактивна теж із зеленою рамкою) */
+body.theme-tactical #btn-mode-move,
+body.theme-tactical #btn-mode-hover {
+    border-color: #7d9a55 !important;
+}
+
+/* Наведення / фокус */
+body.theme-tactical .calc-form-group input:focus,
+body.theme-tactical .calc-form-group select:focus {
+    border-color: #a3b18a !important;
+    box-shadow: 0 0 10px rgba(125, 154, 85, 0.35);
+}
+
+/* ---- Журнал оновлень ---- */
+body.theme-tactical #changelog-content > div > div:first-child {
+    border-bottom-color: #7d9a55 !important;      /* лінія під датою */
+}
+body.theme-tactical #changelog-content > div > div:not(:first-child) {
+    border: 1px solid #7d9a55 !important;         /* блоки записів */
+}
+body.theme-tactical #changelog-content > div > div:not(:first-child) > div:first-child {
+    border-bottom-color: rgba(125, 154, 85, 0.4) !important; /* лінія під "Версія" */
+}
+/* === ЖУРНАЛ (ТАКТИЧНА): товста лінія під заголовком, тонка під датами === */
+
+/* Основна лінія під "Журнал оновлень" — товстіша */
+body.theme-tactical #changelog-container .header,
+body.theme-tactical #changelog-container header,
+body.theme-tactical #changelog-container .changelog-header {
+    border-bottom: 2px solid #7d9a55 !important;
+}
+
+/* Лінії під датами — тонші */
+body.theme-tactical #changelog-content > div > div:first-child {
+    border-bottom: 1px solid #7d9a55 !important;
+}
+body.theme-silk-blue-yellow #filterDropdownMenu button.active {
+    background: rgba(245, 197, 66, 0.2) !important;
+    color: #f5c542 !important;
+    border: 1px solid #f5c542 !important;
+    text-shadow: none !important;
+}
+/* Світла та Синьо-біла: активний пункт меню фільтрів */
+body.theme-light #filterDropdownMenu button.active,
+body.theme-blue #filterDropdownMenu button.active {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border: 1px solid #000000 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* Синьо-біла: акцентний синій замість чорного */
+body.theme-blue #filterDropdownMenu button.active {
+    background: #0057b8 !important;
+    border-color: #0057b8 !important;
+}
+/* Тактична: виділення активного пункту меню фільтрів */
+body.theme-tactical #filterDropdownMenu button.active {
+    background: rgba(125, 154, 85, 0.25) !important;
+    border: 1px solid #7d9a55 !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 0 10px rgba(125, 154, 85, 0.25);
+}
+/* Список іконок додатку: такі самі лінії між пунктами, як у темах */
+.app-icon-dropdown-menu button,
+.app-icon-dropdown-menu > div,
+.app-icon-dropdown-menu .app-icon-option {
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: transparent !important;
+    margin-bottom: 0 !important;
+}
+
+/* Остання без лінії */
+.app-icon-dropdown-menu button:last-child,
+.app-icon-dropdown-menu > div:last-child,
+.app-icon-dropdown-menu .app-icon-option:last-child {
+    border-bottom: none !important;
+}
+
+/* Тактична: зелені лінії, як у списку тем */
+body.theme-tactical .app-icon-dropdown-menu button,
+body.theme-tactical .app-icon-dropdown-menu > div,
+body.theme-tactical .app-icon-dropdown-menu .app-icon-option {
+    border-bottom: 1px solid rgba(90, 110, 58, 0.3) !important;
+}
+body.theme-tactical .app-icon-dropdown-menu button:last-child,
+body.theme-tactical .app-icon-dropdown-menu > div:last-child,
+body.theme-tactical .app-icon-dropdown-menu .app-icon-option:last-child {
+    border-bottom: none !important;
+}
+
+/* Світлі теми: темні лінії */
+body.theme-light .app-icon-dropdown-menu button,
+body.theme-blue .app-icon-dropdown-menu button,
+body.theme-light .app-icon-dropdown-menu > div,
+body.theme-blue .app-icon-dropdown-menu > div {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+body.theme-light .app-icon-dropdown-menu button:last-child,
+body.theme-blue .app-icon-dropdown-menu button:last-child,
+body.theme-light .app-icon-dropdown-menu > div:last-child,
+body.theme-blue .app-icon-dropdown-menu > div:last-child {
+    border-bottom: none !important;
+}
+
+
 
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -4101,7 +4632,16 @@ body:not([class*="theme-"]) .tag {
         ✕ Скинути всі
     </button>
     </div>
-<div class="filters filters-special" id=fc-special><button class="filter ua-only" data-f=nrk-ua>🇺🇦 НРК</button><button class="filter ua-only" data-f=raketa-ua>🇺🇦 Ракети</button><button class="filter ru-only hidden" data-f=nrk-ru>🇷🇺 НРК</button><button class="filter ru-only hidden" data-f=raketa-ru>🇷🇺 Ракети</button></div>
+<div class="filters filters-special" id="fc-special">
+    <button class="filter ua-only" data-f="nrk-ua">🇺🇦 НРК</button>
+    <button class="filter ua-only" data-f="raketa-ua">🇺🇦 Ракети</button>
+    <!-- 👇 НОВА КНОПКА ДЛЯ УКРАЇНИ 👇 -->
+    <button class="filter ua-only" data-f="bma-ua">🇺🇦 БМА</button>
+
+    <button class="filter ru-only hidden" data-f="nrk-ru">🇷🇺 НРК</button>
+    <button class="filter ru-only hidden" data-f="raketa-ru">🇷🇺 Ракети</button>
+        <button class="filter ru-only hidden" data-f="bma-ru">🇷🇺 БМА</button>
+</div>
 <div style="position: relative; width: 100%; margin-bottom: 12px;">
     
     <!-- Єдиний контейнер з рамкою та фоном -->
@@ -4143,11 +4683,25 @@ body:not([class*="theme-"]) .tag {
 <!-- ======= КОНТЕЙНЕР ДЛЯ ЖУРНАЛУ ОНОВЛЕНЬ === -->
 <div id="changelog-container" style="display: none;">
     <div class="app">
-        <div class="header">
-            <div class="header-text">
-                <h1 id="changelog-title">Журнал оновлень</h1>
+        <!-- Змінений блок заголовка -->
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center; padding: 0 10px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px;">
+            <div class="header-text" style="flex: 1; text-align: left;">
+                <h1 id="changelog-title" style="margin: 0; font-size: 20px; font-weight: 800; color: var(--text-primary);">Журнал оновлень</h1>
             </div>
+            
+                        <!-- Кнопка-кошик (Емодзі з анімацією) -->
+            <button onclick="clearUpdateHistory()" 
+                    title="Очистити історію" 
+                    style="background: transparent; border: none; cursor: pointer; padding: 8px; font-size: 22px; display: flex; align-items: center; justify-content: center; transition: transform 0.1s ease;"
+                    onmousedown="this.style.transform='scale(0.85)'" 
+                    onmouseup="this.style.transform='scale(1)'" 
+                    onmouseleave="this.style.transform='scale(1)'"
+                    ontouchstart="this.style.transform='scale(0.85)'" 
+                    ontouchend="this.style.transform='scale(1)'">
+                🗑️
+            </button>
         </div>
+        
         <div id="changelog-content" style="padding: 16px 0;">
             <!-- Сюди JS вставить список -->
         </div>
@@ -4268,7 +4822,7 @@ body:not([class*="theme-"]) .tag {
     <!-- Панель керування картою -->
     <div style="position: absolute; top: 16px; left: 16px; z-index: 1000; background: var(--bg-card); padding: 12px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px; max-width: 320px; width: calc(100% - 32px);">
         
-        <h3 style="margin: 0; font-size: 16px; color: var(--text-primary);" data-uk="Карта радіусів дії" data-en="Action Radius Map">Карта радіусів дії</h3>
+       <h3 style="margin: 0; margin-left: 55px; font-size: 16px; color: var(--text-primary);" data-uk="Карта радіусів дії" data-en="Action Radius Map">Карта радіусів дії</h3>
         
         <!-- Поле пошуку -->
         <input type="text" id="map-drone-search" data-uk="🔍 Пошук БПЛА..." data-en="🔍 Search UAV..." placeholder="🔍 Пошук БПЛА..." style="padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font-size: 14px; width: 100%; box-sizing: border-box; outline: none;">
@@ -4608,17 +5162,23 @@ function droneMatchesSearch(drone, query) {
 }
 
 // TRANSLATION OBJECTS - moved from Script 4 to be available globally
-const UI_UK={title:"ДОВІДНИК БПЛА",searchPlaceholder:"Пошук за назвою...",found:"Знайдено: ",bpla:" БПЛА",tabs:{ua:"🇺🇦 Українські БПЛА",ru:"🇷🇺 Російські БПЛА",fav:"⭐ Обране"},filters:{all:"Всі",recon:"Розвідка",attack:"Ударний",loiter:"Барраж. БП",fpv:"FPV",long:"Дальній","nrk-ua":"🇺🇦 НРК","raketa-ua":"🇺🇦 Ракети","nrk-ru":"🇷🇺 НРК","raketa-ru":"🇷🇺 Ракети"},view:{grid:"Плитка",list:"Список",icons:"Значки",images:"Картинки"},sortLabel:"Сортування:",sort:{default:"За замовч.",az:"А → Я",za:"Я → А"},loading:"Завантаження...",selected:"Вибрано: ",clear:"Очистити",compare:"Порівняти",footer:"ДОВІДНИК БПЛА · 2026 · Офлайн-версія · Developed by Scout",settings:"Налаштування",advancedFilters: "Розширені фільтри",
+const UI_UK={title:"ДОВІДНИК БПЛА",searchPlaceholder:"Пошук за назвою...",found:"Знайдено: ",bpla:" БПЛА",tabs:{ua:"🇺🇦 Українські БПЛА",ru:"🇷🇺 Російські БПЛА",fav:"⭐ Обране"},filters:{all:"Всі",recon:"Розвідка",attack:"Ударний",loiter:"Барраж. БП",fpv:"FPV",long:"Дальній","nrk-ua":"🇺🇦 НРК","raketa-ua":"🇺🇦 Ракети","nrk-ru":"🇷🇺 НРК","raketa-ru":"🇷🇺 Ракети","bma-ua": "🇺🇦 БМА",
+        "bma-ru": "🇷🇺 БМА"},view:{grid:"Плитка",list:"Список",icons:"Значки",images:"Картинки"},sortLabel:"Сортування:",sort:{default:"За замовч.",az:"А → Я",za:"Я → А"},loading:"Завантаження...",selected:"Вибрано: ",clear:"Очистити",compare:"Порівняти",footer:"ДОВІДНИК БПЛА · 2026 · Офлайн-версія · Developed by Scout",settings:"Налаштування",advancedFilters: "Розширені фільтри",
 advYear: "📅 Рік випуску",
 advRange: "📏 Дальність",
 advSpeed: "⚡ Швидкість",
-advReset: "✕ Скинути всі",theme:"ТЕМА",language:"МОВА",bio:"Біометричний захист",bioText:"Якщо увімкнено, при кожному відкритті застосунку буде запитуватися відбиток пальця, Face ID або Windows Hello.",close:"Закрити",favoritesCount:"Обрані дрони:", clearFavorites:"Очистити",bioLock:"Застосунок заблоковано",bioLockText:"Для доступу до Довідника БПЛА розблокуйте пристрій за допомогою біометрії.",bioUnlock:"Розблокувати",back:"НАЗАД",compareTitle:"Порівняння БПЛА",specs:{range:"Дальність",payload:"Корисне навантаження",speed:"Швидкість",wingspan:"Розмах крила",year:"Рік",status:"Статус",time:"Час польоту",altitude: "Висота",clearance: "Кліренс"},features:"Особливості:",tags:{recon:"Розвідка",attack:"Ударний",loiter:"Барраж","intercept":"Перехоплювач",fpv:"FPV",long:"Дальній",new:"Новий"}};
-const UI_EN={title:"UAV FIELD GUIDE",subtitle:"",searchPlaceholder:"Search by name...",found:"Found: ",bpla:" UAVs",tabs:{ua:"🇺🇦 Ukrainian UAVs",ru:"🇷🇺 Russian UAVs",fav:"⭐ Favorites"},filters:{all:"All",recon:"Recon",attack:"Attack",loiter:"Loiter",fpv:"FPV",long:"Long Range","nrk-ua":"🇺🇦 Cruise Msl","raketa-ua":"🇺🇦 Missiles","nrk-ru":"🇷🇺 Cruise Msl","raketa-ru":"🇷🇺 Missiles"},view:{grid:"Grid",list:"List",icons:"Icons",images:"Images"},sortLabel:"Sort:",sort:{default:"Default",az:"A → Z",za:"Z → A"},loading:"Loading...",selected:"Selected: ",clear:"Clear",favoritesCount:"Favorite UAVs:", clearFavorites:"Clear",compare:"Compare",footer:"UAV Field Guide · 2026 · Offline · Developed by Scout",settings:"Settings",advancedFilters: "Advanced filters",
+advReset: "✕ Скинути всі",theme:"ТЕМА",language:"МОВА",bio:"Біометричний захист",bioText:"Якщо увімкнено, при кожному відкритті застосунку буде запитуватися відбиток пальця, Face ID або Windows Hello.",close:"Закрити",favoritesCount:"Обрані дрони:", clearFavorites:"Очистити",bioLock:"Застосунок заблоковано",bioLockText:"Для доступу до Довідника БПЛА розблокуйте пристрій за допомогою біометрії.",bioUnlock:"Розблокувати",back:"НАЗАД",compareTitle:"Порівняння БПЛА",specs:{range:"Дальність",payload:"Корисне навантаження",speed:"Швидкість",wingspan:"Розмах крила",year:"Рік",status:"Статус",time:"Час польоту",altitude: "Висота",clearance: "Кліренс"},features:"Особливості:",tags:{recon:"Розвідка",attack:"Ударний",loiter:"Барраж","intercept":"Перехоплювач",fpv:"FPV",long:"Дальній",new:"Новий","bma-ua": "БМА",
+    "bma-ru": "БМА"}};
+const UI_EN={title:"UAV FIELD GUIDE",subtitle:"",searchPlaceholder:"Search by name...",found:"Found: ",bpla:" UAVs",tabs:{ua:"🇺🇦 Ukrainian UAVs",ru:"🇷🇺 Russian UAVs",fav:"⭐ Favorites"},filters:{all:"All",recon:"Recon",attack:"Attack",loiter:"Loiter",fpv:"FPV",long:"Long Range","nrk-ua":"🇺🇦 GRC","raketa-ua":"🇺🇦 Missiles","nrk-ru":"🇷🇺 GRC","raketa-ru":"🇷🇺 Missiles","bma-ua": "🇺🇦 UMV",
+        "bma-ru": "🇷🇺 UMV"},view:{grid:"Grid",list:"List",icons:"Icons",images:"Images"},sortLabel:"Sort:",sort:{default:"Default",az:"A → Z",za:"Z → A"},loading:"Loading...",selected:"Selected: ",clear:"Clear",favoritesCount:"Favorite UAVs:", clearFavorites:"Clear",compare:"Compare",footer:"UAV Field Guide · 2026 · Offline · Developed by Scout",settings:"Settings",advancedFilters: "Advanced filters",
 advYear: "📅 Release year",
 advRange: "📏 Range",
 advSpeed: "⚡ Speed",
-advReset: "✕ Reset all",theme:"THEME",language:"LANGUAGE",bio:"Biometric Lock",bioText:"If enabled, the app will request fingerprint, Face ID or Windows Hello on every launch.",close:"Close",bioLock:"App Locked",bioLockText:"To access the UAV Field Guide, unlock your device with biometrics.",bioUnlock:"Unlock",back:"BACK",compareTitle:"UAV Comparison",specs:{range:"Range",payload:"Payload",speed:"Speed",wingspan:"Wingspan",year:"Year",status:"Status",time:"Flight Time",altitude: "Altitude",clearance: "Ground clearance"},features:"Features:",tags:{recon:"Recon",attack:"Attack",loiter:"Loiter",fpv:"FPV",long:"Long Range",new:"New","kamikaze-ua":"Kamikaze","intercept":"Interceptor","deep-strike":"Deep Strike","jet":"Jet","ai":"AI"}};
-const TL_EN={" Далекобійна реактивна ракета-дрон":"Long-range Jet-powered Missile-Drone","FPV / Барраж. БП":"FPV / Loitering Munition","FPV / Розвідка":"FPV / Reconnaissance","FPV-камікадзе":"FPV Kamikaze","FPV-камікадзе (оптоволоконний)":"FPV Kamikaze (Fiber-optic)","FPV-камікадзе (оптоволоконний, EFP)":"FPV Kamikaze (Fiber-optic, EFP)","FPV-перехоплювач ПВО":"FPV Air Defense Interceptor","ІІ-перехоплювач дронів":"AI Drone Interceptor","Аеробалістична ракета «повітря — поверхня»":"Aeroballistic Air-to-Surface Missile","Амфібійний наземний роботизований комплекс (НРК)":"Amphibious UGV","БПЛА-мишень / ерзац-ракета":"Target Drone / Mock Missile","БПЛА-перехоплювач":"UAV Interceptor","Багатоцільовий наземний роботизований комплекс (НРК)":"Multi-purpose UGV","Балістична ракета «земля — земля» (переобладнана з ракети-мишені)":"Ground-to-Ground Ballistic Missile (Target-converted)","Балістична ракета малої дальності":"Short-range Ballistic Missile","Балістична ракета малої дальності (БРМД)":"Short-range Ballistic Missile (SRBM)","Балістична ракета середньої дальності (БРСД / IRBM)":"Intermediate-range Ballistic Missile (IRBM)","Баражуючий боєприпас літакового типу":"Fixed-wing Loitering Munition","Барраж. БП":"Loitering Munition","Барраж. БП (Изделие-51)":"Loitering Munition (Item 51)","Барраж. БП (ШІ-дрон-камікадзе)":"AI Kamikaze Loitering Munition","Барраж. БП (автономний ШІ)":"Autonomous AI Loitering Munition","Барраж. БП (крилатий)":"Cruise Loitering Munition","Барраж. БП (реактивний)":"Jet-powered Loitering Munition","Барраж. БП (розвідка-удар)":"Reconnaissance-Strike Loitering Munition","Барраж. БП / дрон-камікадзе":"Loitering Munition / Kamikaze","Барраж. БП / носій FPV":"Loitering Munition / FPV Carrier","Барраж. БП / розвідка / ударний":"Loitering Munition / Recon / Attack","Барраж. БП / ударний":"Loitering Munition / Attack","Барраж. БП / ударний (VTOL)":"VTOL Loitering Munition / Attack","Барражуючий боєприпас":"Loitering Munition","Безпілотний наземний комплекс (БНРК)":"Unmanned Ground Complex (UGV)","Безпілотник-перехоплювач літакового типу (C-UAS)":"Fixed-wing Interceptor (C-UAS)","Бойова платформа (камікадзе / мінування)":"Combat Platform (Kamikaze / Mining)","Бойовий наземний роботизований комплекс (НРК)":"Combat UGV","Важкий наземний роботизований комплекс (НРК)":"Heavy UGV","Гібридна ракета-бомба":"Hybrid Missile-Bomb","Гіперзвукова / квазібалістична ракета":"Hypersonic / Quasi-ballistic Missile","Далекобійний дрон-камікадзе (deep-strike)":"Long-range Deep-strike Kamikaze","Далекобійний ударний БПЛА (камікадзе)":"Long-range Attack UAV (Kamikaze)","Дальній удар":"Long-range Strike","Дальній удар (HALE)":"HALE Long-range Strike","Дальній удар (middle strike)":"Middle Strike","Дальній удар (камікадзе / приманка)":"Long-range Kamikaze / Decoy","Дистанційно керований бойовий модуль (ДКБМ / RWS)":"Remote Weapon Station (RWS)","Дозвукова протикорабельна крилата ракета":"Subsonic Anti-ship Cruise Missile","Дрон-камікадзе (deep strike)":"Deep Strike Kamikaze","Дрон-приманка (імітатор)":"Decoy Drone (Simulator)","Дрон-перехоплювач":"Interceptor Drone","Дрон-перехоплювач (VTOL)":"VTOL Interceptor Drone","Дрон-перехоплювач літакового типу":"Fixed-wing Interceptor Drone","Зенітний FPV-перехоплювач":"Anti-aircraft FPV Interceptor","Зенітний дрон-перехоплювач":"Anti-aircraft Interceptor Drone","Зенітний перехоплювач":"Anti-aircraft Interceptor","Квадрокоптер розвідувальний":"Reconnaissance Quadcopter","Квадрокоптерний баражуючий боєприпас (FPV-дрон-камікадзе)":"Quad Loitering Munition (FPV Kamikaze)","Керована ракета «повітря — поверхня»":"Air-to-Surface Guided Missile","Керована ракета «повітря-поверхня» / «поверхня-поверхня»":"Air-to-Surface / Surface-to-Surface Guided Missile","Колісний НРК модульного типу":"Wheeled Modular UGV","Колісний наземний дистанційно керований комплекс (НРК)":"Wheeled Remote-controlled UGV","Коригована авіабомба (плануючий боєприпас)":"Guided Glide Bomb","Крилата ракета (протикорабельна)":"Anti-ship Cruise Missile","Крилата ракета / барражируючий боєприпас":"Cruise Missile / Loitering Munition","Крилата ракета «земля — земля»":"Ground-to-Ground Cruise Missile","Крилата ракета «земля-земля» (імпульсний двигун)":"Ground-to-Ground Cruise Missile (Pulse-jet)","Крилата ракета «море — поверхня» / «поверхня — поверхня»":"Sea-to-Surface / Surface-to-Surface Cruise Missile","Крилата ракета «повітря — земля»":"Air-to-Ground Cruise Missile","Крилата ракета «повітря — поверхня»":"Air-to-Surface Cruise Missile","Крилата ракета «повітря-поверхня»":"Air-to-Surface Cruise Missile","Крилата ракета з ШІ / Ударний":"AI Cruise Missile / Attack","Крилата ракета наземного базування":"Ground-launched Cruise Missile","Крилата ракета наземного базування середньої дальності":"Medium-range Ground-launched Cruise Missile","Крилата ракета-дрон (Middle Strike)":"Middle Strike Missile-Drone","Крилата ракета-дрон «земля-земля»":"Ground-to-Ground Missile-Drone","Логістичний / розвідувальний / ударний (картонний)":"Logistics / Recon / Attack (Cardboard)","Малопомітна крилата ракета «повітря — поверхня»":"Stealth Air-to-Surface Cruise Missile","Малопомітна крилата ракета повітряного базування":"Stealth Air-launched Cruise Missile","Моторна крилата авіабомба / бюджетна крилата ракета":"Motorized Glide Bomb / Budget Cruise Missile","Надзвукова крилата ракета «повітря — поверхня»":"Supersonic Air-to-Surface Cruise Missile","Надзвукова протикорабельна крилата ракета":"Supersonic Anti-ship Cruise Missile","Наземний робот":"Ground Robot","Наземний роботизований бойовий комплекс (НРК)":"Combat Unmanned Ground Vehicle (UGV)","Наземний роботизований комплекс":"Unmanned Ground Vehicle (UGV)","Наземний роботизований комплекс (НРК)":"Unmanned Ground Vehicle (UGV)","Наземний роботизований комплекс (НРК) — логістичний":"UGV — Logistics","Наземний роботизований комплекс (НРК) — логістичний / евакуаційний":"UGV — Logistics / Evacuation","Наземний роботизований комплекс (НРК) — ударний / камікадзе":"UGV — Attack / Kamikaze","Наземний роботизований комплекс (логістичний)":"UGV (Logistics)","Наземний роботизований комплекс — носій FPV-дронів":"UGV — FPV Drone Carrier","Наземний робототехнічний комплекс":"Robotic Ground Complex","Наземний робототехнічний комплекс (НРК)":"Robotic Ground Complex (UGV)","Оперативно-тактична балістична ракета малої дальності":"Short-range Operational-Tactical Ballistic Missile","Оперативно-тактичний ракетний комплекс":"Operational-Tactical Missile System","Оперативно-тактичний ракетний комплекс (ОТРК)":"Operational-Tactical Missile System (OTRK)","Перехоплювач":"Interceptor","Перехоплювач (ШІ)":"AI Interceptor","Перехоплювач / ударний (літакового типу)":"Interceptor / Attack (Fixed-wing)","Плануюча авіабомба":"Glide Bomb","Повітряна мішень / ударний":"Aerial Target / Attack","Ракета-дрон / крилата ракета наземного базування":"Missile-Drone / Ground-launched Cruise Missile","Ракета-дрон / реактивний ударний БпЛА":"Missile-Drone / Jet-powered Attack UAV","Реактивний дрон-перехоплювач":"Jet-powered Interceptor Drone","Розвідка":"Reconnaissance","Розвідка (VTOL)":"Reconnaissance (VTOL)","Розвідка (артилерійська)":"Artillery Reconnaissance","Розвідка (ближня)":"Short-range Reconnaissance","Розвідка (бюджетна)":"Budget Reconnaissance","Розвідка (великої дальності)":"Long-range Reconnaissance","Розвідка (глибока)":"Deep Reconnaissance","Розвідка (дальна)":"Long-range Reconnaissance","Розвідка (з лазерним цілевказуванням)":"Reconnaissance (Laser Designator)","Розвідка (картографування)":"Mapping Reconnaissance","Розвідка (конвертоплан VTOL)":"VTOL Tiltrotor Reconnaissance","Розвідка (контейнерний запуск)":"Container-launched Reconnaissance","Розвідка (корабельна)":"Naval Reconnaissance","Розвідка (міні-тактична)":"Mini Tactical Reconnaissance","Розвідка (підвищеної дальності)":"Extended-range Reconnaissance","Розвідка (радіо)":"Radio Reconnaissance","Розвідка (літакового типу)":"Fixed-wing Reconnaissance","Розвідка (середньої дальності)":"Medium-range Reconnaissance","Розвідка (середня дальність)":"Medium-range Reconnaissance","Розвідка (тактична)":"Tactical Reconnaissance","Розвідка (тактична FPV)":"Tactical FPV Reconnaissance","Розвідка (тактична, VTOL)":"Tactical VTOL Reconnaissance","Розвідка (тактична, всепогодна)":"All-weather Tactical Reconnaissance","Розвідка / мішень":"Reconnaissance / Target Drone","Розвідка / удар / носій":"Reconnaissance / Attack / Carrier","Розвідка / ударний (мультиротор)":"Reconnaissance / Attack (Multirotor)","Розвідка-удар":"Reconnaissance-Strike","Розвідка-удар (MALE)":"MALE Reconnaissance-Strike","Розвідка-удар (важкий)":"Heavy Reconnaissance-Strike","Розвідка-удар (експорт)":"Export Reconnaissance-Strike","Розвідувальний":"Reconnaissance","Розвідувальний (VTOL)":"VTOL Reconnaissance","Розвідувальний літак":"Reconnaissance Aircraft","Розвідувально-ударний":"Reconnaissance-Attack","Сімейство наземних роботизованих комплексів (НРК)":"UGV Family","Тактична балістична ракета":"Tactical Ballistic Missile","Тактична балістична ракета «земля-земля»":"Ground-to-Ground Tactical Ballistic Missile","Тактична балістична ракета малої дальності":"Short-range Tactical Ballistic Missile","Ударний":"Attack","Ударний (Middle Strike)":"Middle Strike Attack","Ударний (ШІ-дрон)":"AI Attack Drone","Ударний (важкий бомбардувальник)":"Heavy Bomber","Ударний (важкий дрон-камікадзе)":"Heavy Kamikaze Drone","Ударний (важкий)":"Heavy Attack","Ударний (важкий, стелс)":"Heavy Stealth Attack","Ударний (гексакоптер)":"Hexacopter Attack","Ударний (дрон-камікадзе)":"Kamikaze Drone Attack","Ударний (камікадзе)":"Kamikaze Attack","Ударний (камікадзе, middle-strike)":"Middle-strike Kamikaze","Ударний (камікадзе, Изделие-52)":"Kamikaze (Item 52)","Ударний (квадрокоптер)":"Quadcopter Attack","Ударний (легкий дрон-камікадзе)":"Light Kamikaze Drone","Ударний (мод.)":"Attack (Modified)","Ударний (октокоптер)":"Octocopter Attack","Ударний (оперативний)":"Operational Attack","Ударний (ракета-дрон)":"Missile-Drone Attack","Ударний (реактивний дрон-ракета)":"Jet-powered Missile-Drone Attack","Ударний (середньої дальності)":"Medium-range Attack","Ударний (тактичний)":"Tactical Attack","Ударний (фронтовий)":"Frontline Attack","Ударний БПЛА-камікадзе («летюча міна»)":"Flying Mine Kamikaze UAV","Ударно-розвідувальний БПЛА":"Reconnaissance-Attack UAV","Камікадзе / бомбер":"Kamikaze / Bomber","Доставка / мінування / ударний":"Delivery / Mining / Attack","Бойова платформа (камікадзе / мінування)":"Combat Platform (Kamikaze / Mining)","Повітряна мішень / ударний":"Aerial Target / Attack","Розвідувальний БпЛА середньої/великої дальності":"Medium/Long-range Reconnaissance UAV","Баражуючий боєприпас (протитанковий)":"Loitering munition (anti-tank)","Баражуючий боєприпас (протитанковий)":"Loitering munition (anti-tank)",
+advReset: "✕ Reset all",theme:"THEME",language:"LANGUAGE",bio:"Biometric Lock",bioText:"If enabled, the app will request fingerprint, Face ID or Windows Hello on every launch.",close:"Close",bioLock:"App Locked",bioLockText:"To access the UAV Field Guide, unlock your device with biometrics.",bioUnlock:"Unlock",back:"BACK",compareTitle:"UAV Comparison",specs:{range:"Range",payload:"Payload",speed:"Speed",wingspan:"Wingspan",year:"Year",status:"Status",time:"Flight Time",altitude: "Altitude",clearance: "Ground clearance"},features:"Features:",tags:{recon:"Recon",attack:"Attack",loiter:"Loiter",fpv:"FPV",long:"Long Range",new:"New","kamikaze-ua":"Kamikaze","intercept":"Interceptor","deep-strike":"Deep Strike","jet":"Jet","ai":"AI", "bma-ua": "UMV",
+    "bma-ru": "UMV"}};
+const TL_EN={" Далекобійна реактивна ракета-дрон":"Long-range Jet-powered Missile-Drone","FPV / Барраж. БП":"FPV / Loitering Munition","FPV / Розвідка":"FPV / Reconnaissance","FPV-камікадзе":"FPV Kamikaze","FPV-камікадзе (оптоволоконний)":"FPV Kamikaze (Fiber-optic)","FPV-камікадзе (оптоволоконний, EFP)":"FPV Kamikaze (Fiber-optic, EFP)","FPV-перехоплювач ПВО":"FPV Air Defense Interceptor","ІІ-перехоплювач дронів":"AI Drone Interceptor","Аеробалістична ракета «повітря — поверхня»":"Aeroballistic Air-to-Surface Missile","Амфібійний наземний роботизований комплекс (НРК)":"Amphibious UGV","БПЛА-мишень / ерзац-ракета":"Target Drone / Mock Missile","БПЛА-перехоплювач":"UAV Interceptor","Безекіпажний морський апарат (БМА)": "Unmanned Maritime Vehicle (UMV)","БМА": "UMV",
+    "Морський дрон-камікадзе": "Surface Kamikaze Drone",
+    "Багатоцільовий морський дрон": "Multi-purpose Surface Drone","Багатоцільовий наземний роботизований комплекс (НРК)":"Multi-purpose UGV","Балістична ракета «земля — земля» (переобладнана з ракети-мишені)":"Ground-to-Ground Ballistic Missile (Target-converted)","Балістична ракета малої дальності":"Short-range Ballistic Missile","Балістична ракета малої дальності (БРМД)":"Short-range Ballistic Missile (SRBM)","Балістична ракета середньої дальності (БРСД / IRBM)":"Intermediate-range Ballistic Missile (IRBM)","Баражуючий боєприпас літакового типу":"Fixed-wing Loitering Munition","Барраж. БП":"Loitering Munition","Барраж. БП (Изделие-51)":"Loitering Munition (Item 51)","Барраж. БП (ШІ-дрон-камікадзе)":"AI Kamikaze Loitering Munition","Барраж. БП (автономний ШІ)":"Autonomous AI Loitering Munition","Барраж. БП (крилатий)":"Cruise Loitering Munition","Барраж. БП (реактивний)":"Jet-powered Loitering Munition","Барраж. БП (розвідка-удар)":"Reconnaissance-Strike Loitering Munition","Барраж. БП / дрон-камікадзе":"Loitering Munition / Kamikaze","Барраж. БП / носій FPV":"Loitering Munition / FPV Carrier","Барраж. БП / розвідка / ударний":"Loitering Munition / Recon / Attack","Барраж. БП / ударний":"Loitering Munition / Attack","Барраж. БП / ударний (VTOL)":"VTOL Loitering Munition / Attack","Барражуючий боєприпас":"Loitering Munition","Безпілотний наземний комплекс (БНРК)":"Unmanned Ground Complex (UGV)","Безпілотник-перехоплювач літакового типу (C-UAS)":"Fixed-wing Interceptor (C-UAS)","Бойова платформа (камікадзе / мінування)":"Combat Platform (Kamikaze / Mining)","Бойовий наземний роботизований комплекс (НРК)":"Combat UGV","Важкий наземний роботизований комплекс (НРК)":"Heavy UGV","Гібридна ракета-бомба":"Hybrid Missile-Bomb","Гіперзвукова / квазібалістична ракета":"Hypersonic / Quasi-ballistic Missile","Далекобійний дрон-камікадзе (deep-strike)":"Long-range Deep-strike Kamikaze","Далекобійний ударний БПЛА (камікадзе)":"Long-range Attack UAV (Kamikaze)","Дальній удар":"Long-range Strike","Дальній удар (HALE)":"HALE Long-range Strike","Дальній удар (middle strike)":"Middle Strike","Дальній удар (камікадзе / приманка)":"Long-range Kamikaze / Decoy","Дистанційно керований бойовий модуль (ДКБМ / RWS)":"Remote Weapon Station (RWS)","Дозвукова протикорабельна крилата ракета":"Subsonic Anti-ship Cruise Missile","Дрон-камікадзе (deep strike)":"Deep Strike Kamikaze","Дрон-приманка (імітатор)":"Decoy Drone (Simulator)","Дрон-перехоплювач":"Interceptor Drone","Дрон-перехоплювач (VTOL)":"VTOL Interceptor Drone","Дрон-перехоплювач літакового типу":"Fixed-wing Interceptor Drone","Зенітний FPV-перехоплювач":"Anti-aircraft FPV Interceptor","Зенітний дрон-перехоплювач":"Anti-aircraft Interceptor Drone","Зенітний перехоплювач":"Anti-aircraft Interceptor","Квадрокоптер розвідувальний":"Reconnaissance Quadcopter","Квадрокоптерний баражуючий боєприпас (FPV-дрон-камікадзе)":"Quad Loitering Munition (FPV Kamikaze)","Керована ракета «повітря — поверхня»":"Air-to-Surface Guided Missile","Керована ракета «повітря-поверхня» / «поверхня-поверхня»":"Air-to-Surface / Surface-to-Surface Guided Missile","Колісний НРК модульного типу":"Wheeled Modular UGV","Колісний наземний дистанційно керований комплекс (НРК)":"Wheeled Remote-controlled UGV","Коригована авіабомба (плануючий боєприпас)":"Guided Glide Bomb","Крилата ракета (протикорабельна)":"Anti-ship Cruise Missile","Крилата ракета / барражируючий боєприпас":"Cruise Missile / Loitering Munition","Крилата ракета «земля — земля»":"Ground-to-Ground Cruise Missile","Крилата ракета «земля-земля» (імпульсний двигун)":"Ground-to-Ground Cruise Missile (Pulse-jet)","Крилата ракета «море — поверхня» / «поверхня — поверхня»":"Sea-to-Surface / Surface-to-Surface Cruise Missile","Крилата ракета «повітря — земля»":"Air-to-Ground Cruise Missile","Крилата ракета «повітря — поверхня»":"Air-to-Surface Cruise Missile","Крилата ракета «повітря-поверхня»":"Air-to-Surface Cruise Missile","Крилата ракета з ШІ / Ударний":"AI Cruise Missile / Attack","Крилата ракета наземного базування":"Ground-launched Cruise Missile","Крилата ракета наземного базування середньої дальності":"Medium-range Ground-launched Cruise Missile","Крилата ракета-дрон (Middle Strike)":"Middle Strike Missile-Drone","Крилата ракета-дрон «земля-земля»":"Ground-to-Ground Missile-Drone","Логістичний / розвідувальний / ударний (картонний)":"Logistics / Recon / Attack (Cardboard)","Малопомітна крилата ракета «повітря — поверхня»":"Stealth Air-to-Surface Cruise Missile","Малопомітна крилата ракета повітряного базування":"Stealth Air-launched Cruise Missile","Моторна крилата авіабомба / бюджетна крилата ракета":"Motorized Glide Bomb / Budget Cruise Missile","Надзвукова крилата ракета «повітря — поверхня»":"Supersonic Air-to-Surface Cruise Missile","Надзвукова протикорабельна крилата ракета":"Supersonic Anti-ship Cruise Missile","Наземний робот":"Ground Robot","Наземний роботизований бойовий комплекс (НРК)":"Combat Unmanned Ground Vehicle (UGV)","Наземний роботизований комплекс":"Unmanned Ground Vehicle (UGV)","Наземний роботизований комплекс (НРК)":"Unmanned Ground Vehicle (UGV)","Наземний роботизований комплекс (НРК) — логістичний":"UGV — Logistics","Наземний роботизований комплекс (НРК) — логістичний / евакуаційний":"UGV — Logistics / Evacuation","Наземний роботизований комплекс (НРК) — ударний / камікадзе":"UGV — Attack / Kamikaze","Наземний роботизований комплекс (логістичний)":"UGV (Logistics)","Наземний роботизований комплекс — носій FPV-дронів":"UGV — FPV Drone Carrier","Наземний робототехнічний комплекс":"Robotic Ground Complex","Наземний робототехнічний комплекс (НРК)":"Robotic Ground Complex (UGV)","Оперативно-тактична балістична ракета малої дальності":"Short-range Operational-Tactical Ballistic Missile","Оперативно-тактичний ракетний комплекс":"Operational-Tactical Missile System","Оперативно-тактичний ракетний комплекс (ОТРК)":"Operational-Tactical Missile System (OTRK)","Перехоплювач":"Interceptor","Перехоплювач (ШІ)":"AI Interceptor","Перехоплювач / ударний (літакового типу)":"Interceptor / Attack (Fixed-wing)","Плануюча авіабомба":"Glide Bomb","Повітряна мішень / ударний":"Aerial Target / Attack","Ракета-дрон / крилата ракета наземного базування":"Missile-Drone / Ground-launched Cruise Missile","Ракета-дрон / реактивний ударний БпЛА":"Missile-Drone / Jet-powered Attack UAV","Реактивний дрон-перехоплювач":"Jet-powered Interceptor Drone","Розвідка":"Reconnaissance","Розвідка (VTOL)":"Reconnaissance (VTOL)","Розвідка (артилерійська)":"Artillery Reconnaissance","Розвідка (ближня)":"Short-range Reconnaissance","Розвідка (бюджетна)":"Budget Reconnaissance","Розвідка (великої дальності)":"Long-range Reconnaissance","Розвідка (глибока)":"Deep Reconnaissance","Розвідка (дальна)":"Long-range Reconnaissance","Розвідка (з лазерним цілевказуванням)":"Reconnaissance (Laser Designator)","Розвідка (картографування)":"Mapping Reconnaissance","Розвідка (конвертоплан VTOL)":"VTOL Tiltrotor Reconnaissance","Розвідка (контейнерний запуск)":"Container-launched Reconnaissance","Розвідка (корабельна)":"Naval Reconnaissance","Розвідка (міні-тактична)":"Mini Tactical Reconnaissance","Розвідка (підвищеної дальності)":"Extended-range Reconnaissance","Розвідка (радіо)":"Radio Reconnaissance","Розвідка (літакового типу)":"Fixed-wing Reconnaissance","Розвідка (середньої дальності)":"Medium-range Reconnaissance","Розвідка (середня дальність)":"Medium-range Reconnaissance","Розвідка (тактична)":"Tactical Reconnaissance","Розвідка (тактична FPV)":"Tactical FPV Reconnaissance","Розвідка (тактична, VTOL)":"Tactical VTOL Reconnaissance","Розвідка (тактична, всепогодна)":"All-weather Tactical Reconnaissance","Розвідка / мішень":"Reconnaissance / Target Drone","Розвідка / удар / носій":"Reconnaissance / Attack / Carrier","Розвідка / ударний (мультиротор)":"Reconnaissance / Attack (Multirotor)","Розвідка-удар":"Reconnaissance-Strike","Розвідка-удар (MALE)":"MALE Reconnaissance-Strike","Розвідка-удар (важкий)":"Heavy Reconnaissance-Strike","Розвідка-удар (експорт)":"Export Reconnaissance-Strike","Розвідувальний":"Reconnaissance","Розвідувальний (VTOL)":"VTOL Reconnaissance","Розвідувальний літак":"Reconnaissance Aircraft","Розвідувально-ударний":"Reconnaissance-Attack","Сімейство наземних роботизованих комплексів (НРК)":"UGV Family","Тактична балістична ракета":"Tactical Ballistic Missile","Тактична балістична ракета «земля-земля»":"Ground-to-Ground Tactical Ballistic Missile","Тактична балістична ракета малої дальності":"Short-range Tactical Ballistic Missile","Ударний":"Attack","Ударний (Middle Strike)":"Middle Strike Attack","Ударний (ШІ-дрон)":"AI Attack Drone","Ударний (важкий бомбардувальник)":"Heavy Bomber","Ударний (важкий дрон-камікадзе)":"Heavy Kamikaze Drone","Ударний (важкий)":"Heavy Attack","Ударний (важкий, стелс)":"Heavy Stealth Attack","Ударний (гексакоптер)":"Hexacopter Attack","Ударний (дрон-камікадзе)":"Kamikaze Drone Attack","Ударний (камікадзе)":"Kamikaze Attack","Ударний (камікадзе, middle-strike)":"Middle-strike Kamikaze","Ударний (камікадзе, Изделие-52)":"Kamikaze (Item 52)","Ударний (квадрокоптер)":"Quadcopter Attack","Ударний (легкий дрон-камікадзе)":"Light Kamikaze Drone","Ударний (мод.)":"Attack (Modified)","Ударний (октокоптер)":"Octocopter Attack","Ударний (оперативний)":"Operational Attack","Ударний (ракета-дрон)":"Missile-Drone Attack","Ударний (реактивний дрон-ракета)":"Jet-powered Missile-Drone Attack","Ударний (середньої дальності)":"Medium-range Attack","Ударний (тактичний)":"Tactical Attack","Ударний (фронтовий)":"Frontline Attack","Ударний БПЛА-камікадзе («летюча міна»)":"Flying Mine Kamikaze UAV","Ударно-розвідувальний БПЛА":"Reconnaissance-Attack UAV","Камікадзе / бомбер":"Kamikaze / Bomber","Доставка / мінування / ударний":"Delivery / Mining / Attack","Бойова платформа (камікадзе / мінування)":"Combat Platform (Kamikaze / Mining)","Повітряна мішень / ударний":"Aerial Target / Attack","Розвідувальний БпЛА середньої/великої дальності":"Medium/Long-range Reconnaissance UAV","Баражуючий боєприпас (протитанковий)":"Loitering munition (anti-tank)","Баражуючий боєприпас (протитанковий)":"Loitering munition (anti-tank)",
 "Зенітна керована ракета (ЗКР)":"Anti-aircraft Guided Missile (SAM)",
 "Керована ракета «повітря — повітря» середньої дальності":"Medium-range Air-to-Air Guided Missile", "Надзвукова авіаційна ракета «повітря-поверхня»":"Supersonic Air-to-Surface Missile","Дальній удар":"Long Range Strike", "Дальній удар (модифікований)":"Long-range strike (modified)", "Розвідка / коригування":"Reconnaissance / Fire correction","Дальній удар / камікадзе":"Long-range strike / Kamikaze","Коригована авіабомба (плануючий боєприпас)":"Guided Aerial Bomb (Gliding Munition)","Дальній удар (реактивний)":"Long-range strike (jet)","Багатофункціональний (транспортник / бомбардувальник)":"Multi-functional (Transport / Bomber)","Наземний роботизований комплекс (НРК)":"Ground Robotic Complex (GRC)",
 "Наземний робототехнічний комплекс":"Ground Robotic Complex",
@@ -6651,22 +7211,44 @@ if (backBtn) {
 }
     const t = [...D.ua,...D.ru].filter(x => cmp.includes(x.id));
     const A = t.length > 0 && t.every(x => x.tg.includes("nrk-ua") || x.tg.includes("nrk-ru"));
+const M = t.length > 0 && t.every(x => x.tg.includes("bma-ua") || x.tg.includes("bma-ru"));
     
-   const a = [
+      const a = [
     {l:"", v: t.map(x => `<img src="${x.img||""}" class="c-img" onerror="this.style.display='none'">${getDisplayName(x, lg)}`)},
     {l: u.specs.type || (lg === "en" ? "Type" : "Тип"), v: t.map(x => (lg === "en" && x.tl_en) ? x.tl_en : x.tl)},
-    {l: A ? (lg === "en" ? "Range (endurance)" : "Запас ходу") : u.specs.range, v: t.map(x => renderValue((lg === "en" && x.r_en) ? x.r_en : x.r, lg))},
+    
+    // Дальність / Радіус дії
+    {l: M ? (lg === "en" ? "Range" : "Радіус дії") : (A ? (lg === "en" ? "Range (endurance)" : "Запас ходу") : u.specs.range), v: t.map(x => renderValue((lg === "en" && x.r_en) ? x.r_en : x.r, lg))},
+    
+    // Швидкість
     {l: u.specs.speed, v: t.map(x => renderValue((lg === "en" && x.sp_en) ? x.sp_en : x.sp, lg))},
-    {l: A ? (lg === "en" ? "Payload capacity" : "Вантажопідйомність") : u.specs.payload, v: t.map(x => renderValue((lg === "en" && x.kn_en) ? x.kn_en : x.kn, lg) || "—")},
-    {l: A ? (lg === "en" ? "Weight" : "Маса") : (lg === "en" ? "Takeoff weight" : "Злітна маса"), v: t.map(x => renderValue((lg === "en" && x.zm_en) ? x.zm_en : x.zm, lg) || "—")},
-    {l: A ? (lg === "en" ? "Chassis type" : "Тип шасі") : u.specs.wingspan, v: t.map(x => renderValue((lg === "en" && x.w_en) ? x.w_en : x.w, lg))},
-    {l: A ? (lg === "en" ? "Dimensions (L×W×H)" : "Габарити(Д×Ш×В)") : (lg === "en" ? "Length" : "Довжина"), v: t.map(x => renderValue((lg === "en" && x.l_en) ? x.l_en : x.l, lg) || "—")},
+    
+    // Навантаження
+    {l: M ? (lg === "en" ? "Payload" : "Бойова частина") : (A ? (lg === "en" ? "Payload capacity" : "Вантажопідйомність") : u.specs.payload), v: t.map(x => renderValue((lg === "en" && x.kn_en) ? x.kn_en : x.kn, lg) || "—")},
+    
+   // Маса
+{l: (M || A) ? (lg === "en" ? "Weight" : "Маса") : (lg === "en" ? "Takeoff weight" : "Злітна маса"), v: t.map(x => renderValue((lg === "en" && x.zm_en) ? x.zm_en : x.zm, lg) || "—")},
+    
+    // Розмах / Шасі / Осадка
+    {l: M ? (lg === "en" ? "Beam / Draft" : "Ширина / Осадка") : (A ? (lg === "en" ? "Chassis type" : "Тип шасі") : u.specs.wingspan), v: t.map(x => renderValue((lg === "en" && x.w_en) ? x.w_en : x.w, lg))},
+    
+    // Довжина
+    {l: M ? (lg === "en" ? "Hull length" : "Довжина корпусу") : (A ? (lg === "en" ? "Dimensions (L×W×H)" : "Габарити(Д×Ш×В)") : (lg === "en" ? "Length" : "Довжина")), v: t.map(x => renderValue((lg === "en" && x.l_en) ? x.l_en : x.l, lg) || "—")},
+    
+    // Рік
     {l: u.specs.year, v: t.map(x => renderValue(x.y, lg))},
+    
+    // Статус
     {l: u.specs.status, v: t.map(x => renderValue((lg === "en" && x.st_en) ? x.st_en : x.st, lg))},
-    {l: A ? (lg === "en" ? "Comm range" : "Дальність зв'язку") : u.specs.time, v: t.map(x => renderValue((lg === "en" && x.ft_en) ? x.ft_en : x.ft, lg) || "—")},
+    
+    // Час польоту / Час у морі / Дальність зв'язку
+    {l: M ? (lg === "en" ? "Time at sea" : "Час у морі") : (A ? (lg === "en" ? "Comm range" : "Дальність зв'язку") : u.specs.time), v: t.map(x => renderValue((lg === "en" && x.ft_en) ? x.ft_en : x.ft, lg) || "—")},
+    
+    // Модифікації
     {l: lg === "en" ? "Modifications" : "Модифікації", v: t.map(x => renderValue(x.mods, lg) || "—")},
+    
+    // Опис
     {l: lg === "en" ? "Description" : "Опис", v: t.map(x => {
-        // СПОЧАТКУ БЕРЕМО d_en З JSON, ПОТІМ DESC_EN
         const desc = (lg === "en" && x.d_en) ? x.d_en : ((lg === "en" && DESC_EN[x.id]) ? DESC_EN[x.id] : x.d);
         return desc.substring(0, 120) + "...";
     })}
@@ -6813,14 +7395,16 @@ const isLiveSearchEnabled = localStorage.getItem('bpla_live_search') !== 'false'
         
         // ⬇️ ВИКЛЮЧАЄМО РАКЕТИ ТА НРК, ЯКЩО НЕ ВИБРАНО ВІДПОВІДНИЙ ФІЛЬТР ⬇️
         // (Бо зараз вони можуть потрапляти в пошук, навіть якщо ми на вкладці "Розвідка")
-        if (flt !== 'raketa-ua' && flt !== 'raketa-ru' && flt !== 'nrk-ua' && flt !== 'nrk-ru') {
-             searchPool = searchPool.filter(d => 
-                 !d.tg.includes('raketa-ua') && 
-                 !d.tg.includes('raketa-ru') && 
-                 !d.tg.includes('nrk-ua') && 
-                 !d.tg.includes('nrk-ru')
-             );
-        }
+       if (flt !== 'raketa-ua' && flt !== 'raketa-ru' && flt !== 'nrk-ua' && flt !== 'nrk-ru' && flt !== 'bma-ua' && flt !== 'bma-ru') {
+     searchPool = searchPool.filter(d => 
+         !d.tg.includes('raketa-ua') && 
+         !d.tg.includes('raketa-ru') && 
+         !d.tg.includes('nrk-ua') && 
+         !d.tg.includes('nrk-ru') &&
+         !d.tg.includes('bma-ua') &&
+         !d.tg.includes('bma-ru')
+     );
+}
 
 let matches = searchPool.filter(d => {
     // Використовуємо вбудовану функцію нечіткого пошуку
@@ -6967,10 +7551,15 @@ function setupTabs() {
                 document.querySelectorAll(".ua-only").forEach(t => t.classList.toggle("hidden", "ua" !== cur));
                 document.querySelectorAll(".ru-only").forEach(t => t.classList.toggle("hidden", "ru" !== cur));
             }
-            // 👆👆👆 КІНЕЦЬ ГОЛОВНОЇ ЗМІНИ 👆👆👆
+           
             
             // 8. Перемальовуємо список
             visibleCount = 100;
+ // Показуємо меню фільтрів, бо ми повернулися до БПЛА
+            const filterDropdown = document.getElementById('filterDropdown');
+            if (filterDropdown) {
+                filterDropdown.style.display = 'block';
+            }
             render();
         });
     });
@@ -7067,29 +7656,22 @@ document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('#fc-special .filter').forEach(b => b.classList.remove('active'));
             this.classList.add('active');
             
-            // Знімаємо активність з меню (бо ми вибрали спец-фільтр)
+            // Знімаємо активність з меню
             document.querySelectorAll('#filterDropdownMenu .filter').forEach(b => b.classList.remove('active'));
-            
-            // ⬇️ ЗМІНЮЄМО ТЕКСТ НА ВЕЛИКІЙ КНОПЦІ (щоб було видно, що вибрано НРК) ⬇️
-          /*  const currentLang = localStorage.getItem('bpla_lang') || 'uk';
-            const labelUk = this.getAttribute('data-uk') || this.textContent;
-            const labelEn = this.getAttribute('data-en') || this.textContent;
-            
-            const labelEl = document.getElementById('currentFilterLabel');
-            if (labelEl) {
-                labelEl.textContent = currentLang === 'en' ? labelEn : labelUk;
-            }
-            const iconEl = document.getElementById('currentFilterIcon');
-            if (iconEl) {
-                // Беремо емодзі з тексту кнопки (перший символ)
-                iconEl.textContent = labelUk.trim().split(' ')[0];
-            }*/
-           
 
-            // Застосовуємо фільтр
-            flt = this.dataset.f;
+            // 👇 ОНОВЛЮЄМО ЗМІННІ 👇
+            cur = this.dataset.f; // Наприклад, 'raketa-ua'
+            flt = this.dataset.f; // Те саме значення для фільтра
+            
+            // Ховаємо меню фільтрів
+            const filterDropdown = document.getElementById('filterDropdown');
+            if (filterDropdown) {
+                filterDropdown.style.display = 'none';
+            }
+            // 👆 КІНЕЦЬ ВСТАВКИ 👆
+
             visibleCount = 100;
-            render();
+            render(); // Перемальовуємо
         });
     });
 });
@@ -7143,7 +7725,24 @@ if (!window.isAppInitialized) {
 
 
     // ⬇️ ПРАВИЛЬНИЙ БЛОК ФІЛЬТРАЦІЇ ⬇️
-    let A = (cur === "fav" ? [...D.ua, ...D.ru].filter(t => favorites.includes(t.id)) : D[cur]).filter(t => {
+        // ⬇️ ВИПРАВЛЕНИЙ БЛОК ФІЛЬТРАЦІЇ ⬇️
+    let A;
+    
+    // Якщо це "Обране", беремо обрані
+    if (cur === "fav") {
+        A = [...D.ua, ...D.ru].filter(t => favorites.includes(t.id));
+    } 
+    // Якщо це спеціальна категорія (НРК, Ракети, БМА), беремо ВСІ дрони (ua + ru)
+    else if (flt === "nrk-ua" || flt === "raketa-ua" || flt === "bma-ua" || flt === "nrk-ru" || flt === "raketa-ru" || flt === "bma-ru") {
+        A = [...D.ua, ...D.ru];
+    }
+    // Інакше беремо поточну країну (ua або ru)
+    else {
+        A = D[cur];
+    }
+
+    // Тепер фільтруємо отриманий масив
+    A = A.filter(t => {
         
         // 1. Вкладка "Обране"
         if (cur === "fav") {
@@ -7153,17 +7752,16 @@ if (!window.isAppInitialized) {
         // 2. Звичайні вкладки (ua/ru)
         const tags = t.tg || [];
         
-        // Визначаємо, чи належить дрон до спеціальних категорій (Ракети/НРК)
-        const isRocketOrNrk = tags.includes("raketa-ua") || tags.includes("raketa-ru") || tags.includes("nrk-ua") || tags.includes("nrk-ru");
-        
+        // Визначаємо, чи належить дрон до спеціальних категорій
+        const isRocketOrNrk = tags.includes("raketa-ua") || tags.includes("raketa-ru") || tags.includes("nrk-ua") || tags.includes("nrk-ru") || tags.includes("bma-ua") || tags.includes("bma-ru");
+
         let passesCategory = false;
-        
+
         if (flt === "all") {
-            // Якщо вибрано "Всі", показуємо все, КРІМ ракет та НРК (вони мають свої кнопки)
+            // Якщо вибрано "Всі", показуємо все, КРІМ ракет, НРК та БМА
             passesCategory = !isRocketOrNrk;
         } else {
-            // Якщо вибрано конкретний фільтр (Розвідка, Ударний, Ракети, НРК тощо), 
-            // перевіряємо наявність цього тегу
+            // Якщо вибрано конкретний фільтр (наприклад, 'bma-ua'), перевіряємо наявність цього тегу
             passesCategory = tags.includes(flt);
         }
         
@@ -7209,17 +7807,17 @@ if (!window.isAppInitialized) {
                     return rangeData.max >= minRange;
                 });
             }
-            // 4. Фільтр за ДАЛЬНІСТЮ (до)
-            if (advancedFilters.rangeTo && advancedFilters.rangeTo !== '0') {
-                const maxRange = parseInt(advancedFilters.rangeTo);
-                A = A.filter(t => {
-                    if (!t.r) return false;
-                    const rangeData = parseRangeKm(t.r);
-                    if (!rangeData) return false;
-                    // Якщо мінімальна дальність дрона більша за максимальний поріг — відсіюємо
-                    return rangeData.min <= maxRange;
-                });
-            }
+           // 4. Фільтр за ДАЛЬНІСТЮ (до)
+if (advancedFilters.rangeTo !== null && advancedFilters.rangeTo !== '') {
+    const maxRange = parseInt(advancedFilters.rangeTo);
+    A = A.filter(t => {
+        if (!t.r) return false;
+        const rangeData = parseRangeKm(t.r);
+        if (!rangeData) return false;
+        // Відсіюємо дрони, максимальна дальність яких перевищує поріг
+        return rangeData.max <= maxRange;
+    });
+}
             // 5. Фільтр за ШВИДКІСТЮ (від)
             if (advancedFilters.speedFrom && advancedFilters.speedFrom !== '0') {
                 const minSpeed = parseInt(advancedFilters.speedFrom);
@@ -7314,28 +7912,7 @@ const hasMore = A.length > visibleCount;
 
     // Генеруємо HTML для карток
     a.innerHTML = visible.map(uav => {
-        const flag = uav.c === "uade" ? "🇺🇦🇩🇪" : 
-                     uav.c === "ua" ? "🇺🇦" : 
-                     uav.c === "ru" ? "🇷🇺" : 
-                     uav.c === "de" ? "🇩🇪" : 
-                     uav.c === "us" ? "🇺🇸" : 
-                     uav.c === "pl" ? "🇵🇱" : 
-                     uav.c === "tr" ? "🇹🇷" : 
-                     uav.c === "gb" ? "🇬🇧" : 
-                     uav.c === "fr" ? "🇫🇷" : 
-                     uav.c === "ee" ? "🇪🇪" : 
-                     uav.c === "lt" ? "🇱🇹" : 
-                     uav.c === "lv" ? "🇱🇻" : 
-                     uav.c === "cz" ? "🇨🇿" : 
-                     uav.c === "si" ? "🇸🇮" : 
-                     uav.c === "dk" ? "🇩🇰" : 
-                     uav.c === "ir" ? "🇮🇷" : 
-                     uav.c === "kp" ? "🇰🇵" : 
-                     uav.c === "kr" ? "🇰🇷" : 
-                     uav.c === "au" ? "🇦🇺" : 
-                     uav.c === "ch" ? "🇨🇭" : 
-                     uav.c === "eu" ? "🇪🇺" : 
-                     cur === "ua" ? "🇺🇦" : "🇷🇺";
+                const flag = getFlag(uav);
 
         const isFav = isFavorite(uav.id);
         const isCmp = cmp.includes(uav.id);
@@ -7359,6 +7936,8 @@ const hasMore = A.length > visibleCount;
             else if(tag === "raketa-ua") tagText = lang === "en" ? "Missiles" : "Ракети";
             else if(tag === "nrk-ru") tagText = lang === "en" ? "GRC" : "НРК";
             else if(tag === "raketa-ru") tagText = lang === "en" ? "Missiles" : "Ракети";
+else if(tag === "bma-ua") tagText = lang === "en" ? "UMV" : "БМА";
+    else if(tag === "bma-ru") tagText = lang === "en" ? "UMV" : "БМА";
     return `<span class="tag ${tag}">${tagText}</span>`;
 }).join("");
 
@@ -16654,19 +17233,115 @@ r = r.replace(/[–\-]\s*без\s+/gi, ' – without ');
 
     return r;
 }
+
+function getFlag(uav) {
+    return uav.c === "uacz" ? "🇺🇦🇨🇿" : // Україна + Чехія
+    uav.c === "uade" ? "🇺🇦🇩🇪" : // Україна + Німеччина
+    uav.c === "uk" ? "🇺🇦🇬🇧" :   // Україна + Велика Британія
+    uav.c === "fruk" ? "🇫🇷🇬🇧" : // Франція + Велика Британія
+    uav.c === "caua" ? "🇨🇦🇺🇦" : // Канада + Україна
+    uav.c === "uadeus" ? "🇺🇦🇺🇸🇩🇪" : // Україна + США + Німеччина
+    uav.c === "uaus" ? "🇺🇦🇺🇸" : // Україна + США
+    uav.c === "lvus" ? "🇱🇻🇺🇸" : // Латвія + США
+    uav.c === "uapl" ? "🇺🇦🇵🇱" : // Україна + Польща
+    uav.c === "uaro" ? "🇺🇦🇷🇴" : // Україна + Румунія
+    uav.c === "uatr" ? "🇺🇦🇹🇷" : // Україна + Туреччина
+    
+    // === ОСНОВНІ КРАЇНИ ===
+    uav.c === "ua" ? "🇺🇦" : // Україна
+    uav.c === "ru" ? "🇷🇺" : // Росія
+    uav.c === "us" ? "🇺🇸" : // США
+    uav.c === "de" ? "🇩🇪" : // Німеччина
+    uav.c === "gb" ? "🇬🇧" : // Велика Британія
+    uav.c === "fr" ? "🇫🇷" : // Франція
+    uav.c === "eu" ? "🇪🇺" : // Європейський Союз
+    
+    // === ЄВРОПА ===
+    uav.c === "pl" ? "🇵🇱" : // Польща
+    uav.c === "cz" ? "🇨🇿" : // Чехія
+    uav.c === "sk" ? "🇸🇰" : // Словаччина
+    uav.c === "hu" ? "🇭🇺" : // Угорщина
+    uav.c === "at" ? "🇦🇹" : // Австрія
+    uav.c === "ch" ? "🇨🇭" : // Швейцарія
+    uav.c === "li" ? "🇱🇮" : // Ліхтенштейн
+    uav.c === "it" ? "🇮🇹" : // Італія
+    uav.c === "es" ? "🇪🇸" : // Іспанія
+    uav.c === "pt" ? "🇵🇹" : // Португалія
+    uav.c === "gr" ? "🇬🇷" : // Греція
+    uav.c === "cy" ? "🇨🇾" : // Кіпр
+    uav.c === "mt" ? "🇲🇹" : // Мальта
+    uav.c === "hr" ? "🇭🇷" : // Хорватія
+    uav.c === "si" ? "🇸🇮" : // Словенія
+    uav.c === "rs" ? "🇷🇸" : // Сербія
+    uav.c === "bg" ? "🇧🇬" : // Болгарія
+    uav.c === "ro" ? "🇷🇴" : // Румунія
+    uav.c === "md" ? "🇲🇩" : // Молдова
+    uav.c === "ee" ? "🇪🇪" : // Естонія
+    uav.c === "lv" ? "🇱🇻" : // Латвія
+    uav.c === "lt" ? "🇱🇹" : // Литва
+    uav.c === "dk" ? "🇩🇰" : // Данія
+    uav.c === "se" ? "🇸🇪" : // Швеція
+    uav.c === "no" ? "🇳🇴" : // Норвегія
+    uav.c === "fi" ? "🇫🇮" : // Фінляндія
+    uav.c === "is" ? "🇮🇸" : // Ісландія
+    uav.c === "ie" ? "🇮🇪" : // Ірландія
+    uav.c === "nl" ? "🇳🇱" : // Нідерланди
+    uav.c === "be" ? "🇧🇪" : // Бельгія
+    uav.c === "lu" ? "🇱🇺" : // Люксембург
+    uav.c === "mc" ? "🇲🇨" : // Монако
+    uav.c === "sm" ? "🇸🇲" : // Сан-Марино
+    uav.c === "ad" ? "🇦🇩" : // Андорра
+    
+    // === АЗІЯ ===
+    uav.c === "tr" ? "🇹🇷" : // Туреччина
+    uav.c === "il" ? "🇮🇱" : // Ізраїль
+    uav.c === "ir" ? "🇮🇷" : // Іран
+    uav.c === "sa" ? "🇸🇦" : // Саудівська Аравія
+    uav.c === "ae" ? "🇦🇪" : // ОАЕ
+    uav.c === "qa" ? "🇶🇦" : // Катар
+    uav.c === "jp" ? "🇯🇵" : // Японія
+    uav.c === "cn" ? "🇨🇳" : // Китай
+    uav.c === "kr" ? "🇰🇷" : // Південна Корея
+    uav.c === "kp" ? "🇰🇵" : // Північна Корея
+    uav.c === "in" ? "🇮🇳" : // Індія
+    uav.c === "pk" ? "🇵🇰" : // Пакистан
+    uav.c === "th" ? "🇹🇭" : // Таїланд
+    uav.c === "vn" ? "🇻🇳" : // В'єтнам
+    uav.c === "my" ? "🇲🇾" : // Малайзія
+    uav.c === "id" ? "🇮🇩" : // Індонезія
+    uav.c === "ph" ? "🇵🇭" : // Філіппіни
+    uav.c === "sg" ? "🇸🇬" : // Сінгапур
+    
+    // === АМЕРИКА ===
+    uav.c === "ca" ? "🇨🇦" : // Канада
+    uav.c === "mx" ? "🇲🇽" : // Мексика
+    uav.c === "br" ? "🇧🇷" : // Бразилія
+    
+    // === АФРИКА ===
+    uav.c === "eg" ? "🇪🇬" : // Єгипет
+    uav.c === "za" ? "🇿🇦" : // Південно-Африканська Республіка
+    
+    // === ОКЕАНІЯ ===
+    uav.c === "au" ? "🇦🇺" : // Австралія
+    uav.c === "nz" ? "🇳🇿" : // Нова Зеландія
+    
+    // === ЗАПАСНІ ВАРІАНТИ (якщо код не знайдено) ===
+    (D.ua && D.ua.includes(uav)) ? "🇺🇦" : // Україна (за замовчуванням)
+    (D.ru && D.ru.includes(uav)) ? "🇷🇺" : // Росія (за замовчуванням)
+    "🇺🇦"; // Україна (фінальний fallback)
+}
+
 function showDetail(t){
 document.getElementById("d").dataset.currentId = t;
     savedScroll = window.scrollY;
     const A = [...D.ua, ...D.ru].find(A => A.id === t);
     if (!A) return;
     const a = A.tg.includes("nrk-ua") || A.tg.includes("nrk-ru");
+const m = A.tg.includes("bma-ua") || A.tg.includes("bma-ru") || (A.tl && A.tl.toLowerCase().includes("бма"));
     const lg = localStorage.getItem("bpla_lang") || "uk";
 
     // Хелпер: бере _en якщо англ, інакше звичайне
-    const tr = (field) => {
-        if (lg === "en" && A[field + "_en"]) return A[field + "_en"];
-        return A[field] || "—";
-    };
+        const tr = (field) => window.getField(A, field, lg);
     
     document.getElementById("dc").innerHTML = `
     <div class="d-gallery" id="dGallery">
@@ -16691,20 +17366,43 @@ ${cmp.length >= 2 ? `
         ${isFavorite(A.id) ? '⭐' : '☆'}
     </button>
 </div>
-   <div class="detail-sub">${"uacz" === A.c ? "🇺🇦🇨🇿" : "de" === A.c ? "🇩🇪" : "uk" === A.c ? "🇺🇦🇬🇧" : "fruk" === A.c ? "🇫🇷🇬🇧" : "fr" === A.c ? "🇫🇷" : "tr" === A.c ? "🇹🇷" : "us" === A.c ? "🇺🇸" : "pl" === A.c ? "🇵🇱" : "cz" === A.c ? "🇨🇿" : "ee" === A.c ? "🇪🇪" : "ch" === A.c ? "🇨🇭" : "ir" === A.c ? "🇮🇷" : "au" === A.c ? "🇦🇺" : "kp" === A.c ? "🇰🇵" : "kr" === A.c ? "🇰🇷" : "gb" === A.c ? "🇬🇧" : "dk" === A.c ? "🇩🇰" : "si" === A.c ? "🇸🇮" : "lt" === A.c ? "🇱🇹" : "cy" === A.c ? "🇨🇾" : "uade" === A.c ? "🇺🇦🇩🇪" : "caua" === A.c ? "🇨🇦🇺🇦" : "eu" === A.c ? "🇪🇺" : "uadeus" === A.c ? "🇺🇦🇺🇸🇩🇪" : "uaus" === A.c ? "🇺🇦🇺🇸" : "lvus" === A.c ? "🇱🇻🇺🇸" : "ua" === cur ? "🇺🇦" : "🇷🇺"}· ${A.nr}· ${"en" === lg ? (A.tl_en || TL_EN[A.tl] || A.tl) : A.tl}· ${renderValue(tr('y'), lg)}</div>
+      <div class="detail-sub">${getFlag(A)}· ${A.nr}· ${"en" === lg ? (A.tl_en || TL_EN[A.tl] || A.tl) : A.tl}· ${renderValue(tr('y'), lg)}</div>
   <div class="detail-desc">${"en" === lg && A.d_en ? A.d_en : ("en" === lg && DESC_EN[A.id] ? DESC_EN[A.id] : A.d)}</div>
-    <div class="specs">
-        <div class="spec"><div class="spec-l">${"en" === lg ? (a ? "Range (endurance)" : "Range") : (a ? "Запас ходу" : "Дальність")}</div><div class="spec-v">${renderValue(tr('r'), lg)}</div></div>
-        <div class="spec"><div class="spec-l">${"en" === lg ? (a ? "Payload capacity" : "Payload") : (a ? "Вантажопідйомність" : "Корисне навантаження")}</div><div class="spec-v">${renderValue(tr('kn'), lg) || "—"}</div></div>
-        <div class="spec"><div class="spec-l">${"en" === lg ? (a ? "Weight" : "Takeoff weight") : (a ? "Маса" : "Злітна маса")}</div><div class="spec-v">${renderValue(tr('zm'), lg) || "—"}</div></div>
-        <div class="spec"><div class="spec-l">${"en" === lg ? "Speed" : "Швидкість"}</div><div class="spec-v">${renderValue(tr('sp'), lg)}</div></div>
-        <div class="spec"><div class="spec-l">${"en" === lg ? (a ? "Chassis type" : "Wingspan") : (a ? "Тип шасі" : "Розмах крила")}</div><div class="spec-v">${renderValue(tr('w'), lg)}</div></div>
-        <div class="spec"><div class="spec-l">${"en" === lg ? (a ? "Dimensions (L×W×H)" : "Length") : (a ? "Габарити(Д×Ш×В)" : "Довжина")}</div><div class="spec-v">${renderValue(tr('l'), lg) || "—"}</div></div>
+        <div class="specs">
+        <!-- Дальність / Радіус дії -->
+        <div class="spec"><div class="spec-l">${"en" === lg ? (m ? "Range" : (a ? "Range (endurance)" : "Range")) : (m ? "Радіус дії" : (a ? "Запас ходу" : "Дальність"))}</div><div class="spec-v">${renderValue(tr('r'), lg)}</div></div>
+        
+        <!-- Навантаження -->
+        <div class="spec"><div class="spec-l">${"en" === lg ? (m ? "Payload" : (a ? "Payload capacity" : "Payload")) : (m ? "Бойова частина" : (a ? "Вантажопідйомність" : "Корисне навантаження"))}</div><div class="spec-v">${renderValue(tr('kn'), lg) || "—"}</div></div>
+        
+       <!-- Маса -->
+<div class="spec"><div class="spec-l">${"en" === lg ? ((m || a) ? "Weight" : "Takeoff weight") : ((m || a) ? "Маса" : "Злітна маса")}</div><div class="spec-v">${renderValue(tr('zm'), lg) || "—"}</div></div>
+        
+                <!-- Швидкість -->
+       <div class="spec"><div class="spec-l">${"en" === lg ? "Speed" : "Швидкість"}</div><div class="spec-v">${renderValue(tr('sp'), lg)}</div></div>
+
+                         <!-- Розмах -->
+<div class="spec"><div class="spec-l">${"en" === lg ? (m ? "Beam / Draft" : (a ? "Chassis type" : "Wingspan")) : (m ? "Ширина / Осадка" : (a ? "Тип шасі" : "Розмах крила"))}</div><div class="spec-v">${renderValue(tr('w'), lg)}</div></div>
+        
+        <!-- Довжина -->
+        <div class="spec"><div class="spec-l">${"en" === lg ? (m ? "Hull length" : (a ? "Dimensions (L×W×H)" : "Length")) : (m ? "Довжина корпусу" : (a ? "Габарити(Д×Ш×В)" : "Довжина"))}</div><div class="spec-v">${renderValue(tr('l'), lg) || "—"}</div></div>
+        
+        <!-- Рік -->
         <div class="spec"><div class="spec-l">${"en" === lg ? "Year" : "Рік"}</div><div class="spec-v">${renderValue(tr('y'), lg)}</div></div>
+        
+        <!-- Статус -->
         <div class="spec"><div class="spec-l">${"en" === lg ? "Status" : "Статус"}</div><div class="spec-v">${renderValue(tr('st'), lg)}</div></div>
-        <div class="spec"><div class="spec-l">${"en" === lg ? (a ? "Comm range" : "Flight time") : (a ? "Дальність зв'язку" : "Час польоту")}</div><div class="spec-v">${renderValue(tr('ft'), lg) || "—"}</div></div>
-        <div class="spec"><div class="spec-l">${"en" === lg ? (a ? "Ground clearance" : "Altitude") : (a ? "Кліренс" : "Висота")}</div><div class="spec-v">${renderValue(tr('h'), lg) || "—"}</div></div>
+        
+        <!-- Час польоту / Час у морі / Дальність зв'язку (для НРК) -->
+        <div class="spec"><div class="spec-l">${"en" === lg ? (m ? "Time at sea" : (a ? "Comm range" : "Flight time")) : (m ? "Час у морі" : (a ? "Дальність зв'язку" : "Час польоту"))}</div><div class="spec-v">${renderValue(tr('ft'), lg) || "—"}</div></div>
+        
+        <!-- Висота / Кліренс / Висота над водою -->
+        <div class="spec"><div class="spec-l">${"en" === lg ? (m ? "Height above water" : (a ? "Ground clearance" : "Altitude")) : (m ? "Висота над водою" : (a ? "Кліренс" : "Висота"))}</div><div class="spec-v">${renderValue(tr('h'), lg) || "—"}</div></div>
+        
+        <!-- Двигун -->
         <div class="spec"><div class="spec-l">${"en" === lg ? "Engine" : "Двигун"}</div><div class="spec-v">${renderValue(tr('eng'), lg) || "—"}</div></div>
+        
+        <!-- Модифікації -->
         <div class="spec"><div class="spec-l">${"en" === lg ? "Modifications" : "Модифікації"}</div><div class="spec-v">${renderValue(tr('mods'), lg) || "—"}</div></div>
     </div>
     <div class="section"><h3>${"en" === lg ? "Key Specifications" : "Ключові характеристики"}</h3><ul>${("en" === lg && A.f_en ? A.f_en : ("en" === lg && FEAT_EN[A.id] ? FEAT_EN[A.id] : A.f)).map(t => `<li>${t}</li>`).join("")}</ul>
@@ -17197,28 +17895,20 @@ if (opt.value === 'yd') opt.textContent = lg === 'en' ? 'yards' : 'ярди';
 function parseRangeKm(rangeStr) {
     if (!rangeStr) return null;
     const s = String(rangeStr).replace(/,/g, '.').toLowerCase();
-    
-    // Витягуємо ВСІ числа з рядка
+
     const allMatches = s.match(/\d+(?:\.\d+)?/g);
     if (!allMatches) return null;
-    
+
     const allNumbers = allMatches
         .map(Number)
         .filter(n => n > 0 && n < 100000);
-    
     if (allNumbers.length === 0) return null;
-    
-    // Спеціальний випадок: "до X" (тільки якщо немає діапазону)
-    const upToMatch = s.match(/(?:^|[\s(])до\s*(\d+(?:\.\d+)?)/);
-    if (upToMatch && !/\d+\s*[–\-—]\s*\d+/.test(s)) {
-        const max = parseFloat(upToMatch[1]);
-        return { 
-            min: 0, 
-            max: max,
-            all: allNumbers
-        };
+
+    // "до X" — тільки якщо в рядку рівно одне число
+    if (allNumbers.length === 1 && /(?:^|[\s(])до\s*\d/.test(s)) {
+        return { min: 0, max: allNumbers[0], all: allNumbers };
     }
-    
+
     return {
         min: Math.min(...allNumbers),
         max: Math.max(...allNumbers),
@@ -17262,9 +17952,9 @@ function parseSpeedKmh(speedStr) {
     if (!speedStr) return null;
     const s = String(speedStr).replace(/,/g, '.');
     
-    // ═══════════════════════════════════════════════
+    // ══════════════════════════════════════════════
     // КРОК 1: км/год (найвищий пріоритет)
-    // ═══════════════════════════════════════════════
+    // ══════════════════════════════════════════════
     const kmhMatches = [];
     const kmhRegex = /(\d+(?:[\s\u00A0]\d{3})*(?:\.\d+)?)\s*(?:км\/год|км\/ч|km\/h|kmh)/gi;
     let m;
@@ -17332,23 +18022,82 @@ function parseSpeedKmh(speedStr) {
         unit: 'unknown'
     };
 }
-// ============================================================
-// ЖУРНАЛ ОНОВЛЕНЬ (CHANGELOG)
-// ============================================================
-// ============================================================
-// ЖУРНАЛ ОНОВЛЕНЬ (CHANGELOG) — ОНОВЛЕНА ВЕРСІЯ
-// ============================================================
-window.renderChangelog = function() {
+function compareVersions(a, b) {
+    const partsA = String(a).split('.').map(Number);
+    const partsB = String(b).split('.').map(Number);
+    const maxLen = Math.max(partsA.length, partsB.length);
+    for (let i = 0; i < maxLen; i++) {
+        const numA = partsA[i] || 0;
+        const numB = partsB[i] || 0;
+        if (numA !== numB) return numA - numB;
+    }
+    return 0;
+}
+
+window.renderChangelog = async function() {
     const container = document.getElementById('changelog-content');
     const title = document.getElementById('changelog-title');
     const lg = localStorage.getItem('bpla_lang') || 'uk';
     const isEn = lg === 'en';
 
     if (title) title.textContent = isEn ? 'Update History' : 'Журнал оновлень';
+    if (!container) return;
 
-    const historyKey = 'bpla_update_history';
-    let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+    // 1. Показуємо завантаження
+    container.innerHTML = '<div style="text-align:center; padding:40px 20px; color:var(--text-muted);">'
+        + '<div style="font-size:32px; margin-bottom:12px;">⏳</div>'
+        + (isEn ? 'Loading history from GitHub...' : 'Завантаження історії з GitHub...')
+        + '</div>';
 
+    let history = [];
+    
+    // 👇 НОВА ЛОГІКА: Перевіряємо, чи користувач очистив історію 👇
+    const isCleared = localStorage.getItem('bpla_history_cleared') === 'true';
+
+    if (isCleared) {
+        // Якщо очищав — беремо ТІЛЬКИ локальні записи (нові оновлення)
+        const localHistory = JSON.parse(localStorage.getItem('bpla_update_history') || '[]');
+        history = localHistory;
+        console.log('Користувач очистив історію. Показуємо лише нові записи.');
+    } else {
+        // Якщо НЕ очищав (або перевстановив додаток) — тягнемо все з GitHub
+        try {
+            const url = 'https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/history.json?t=' + Date.now();
+            const response = await fetch(url, { cache: 'no-store' });
+
+            if (response.ok) {
+                const data = await response.json();
+                history = (data.history && Array.isArray(data.history)) ? data.history : [];
+                // Кешуємо локально для офлайн-режиму
+                localStorage.setItem('bpla_update_history_cloud', JSON.stringify(history));
+                localStorage.setItem('bpla_update_history_cloud_time', Date.now().toString());
+                console.log('✅ Історія завантажена з GitHub:', history.length, 'записів');
+            } else {
+                throw new Error('HTTP ' + response.status);
+            }
+        } catch (e) {
+            console.warn('⚠️ Не вдалося завантажити history.json:', e.message);
+
+            // Fallback: локальний кеш GitHub
+            const cached = localStorage.getItem('bpla_update_history_cloud');
+            if (cached) {
+                try {
+                    history = JSON.parse(cached);
+                    console.log('📦 Використовуємо кешовану історію:', history.length, 'записів');
+                } catch (e2) {
+                    history = [];
+                }
+            }
+
+            // Другий fallback: локальна історія
+            if (history.length === 0) {
+                const localHistory = JSON.parse(localStorage.getItem('bpla_update_history') || '[]');
+                history = localHistory;
+            }
+        }
+    }
+
+    // 5. Якщо нічого немає — показуємо порожній стан
     if (history.length === 0) {
         container.innerHTML = `<div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
             <div style="font-size: 48px; margin-bottom: 12px;">📜</div>
@@ -17356,102 +18105,164 @@ window.renderChangelog = function() {
         </div>`;
         return;
     }
-
-    // Функція для форматування дати та часу
-    const formatDate = (isoString, format = 'full') => {
-        const d = new Date(isoString);
-        if (format === 'dateOnly') {
-            return d.toLocaleDateString(isEn ? 'en-GB' : 'uk-UA', { day: 'numeric', month: 'short', year: 'numeric' });
-        }
-        // Формат: 5 лист. 2026 р., 17:54
-        return d.toLocaleString(isEn ? 'en-GB' : 'uk-UA', { 
-            day: 'numeric', 
-            month: 'short', 
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
-
-    // Групуємо історію за днями (YYYY-MM-DD)
+// Не показуємо версії, яких ще немає в додатку
+const installedVersion = (typeof D !== 'undefined' && D.version) ? D.version : '0';
+history = history.filter(h => compareVersions(h.version || '0', installedVersion) <= 0);
+    // 6. Групуємо за днями
     const grouped = {};
     history.forEach(entry => {
+        if (!entry.date) return;
         const day = entry.date.split('T')[0];
         if (!grouped[day]) grouped[day] = [];
         grouped[day].push(entry);
     });
 
     let html = '';
-    
-    // Сортуємо дні від новіших до старіших
-    const sortedDays = Object.keys(grouped).sort((a, b) => new Date(b) - new Date(a));
+    // Сортуємо за версією (від новішої до старішої)
+    const sortedDays = Object.keys(grouped).sort((a, b) => {
+        const versionA = grouped[a][0].version || '0';
+        const versionB = grouped[b][0].version || '0';
+        return compareVersions(versionB, versionA);
+    });
 
     for (const day of sortedDays) {
-        // Заголовок дня (загальний за добу)
-        // Беремо будь-який запис з цього дня, щоб взяти дату
         const dayDate = new Date(grouped[day][0].date);
-        const dayTitle = dayDate.toLocaleDateString(isEn ? 'en-GB' : 'uk-UA', { 
-            day: 'numeric', 
-            month: 'short', 
-            year: 'numeric' 
+        const dayTitle = dayDate.toLocaleDateString(isEn ? 'en-GB' : 'uk-UA', {
+            day: 'numeric', month: 'short', year: 'numeric'
         });
 
         html += `<div style="margin-bottom: 24px;">`;
         html += `<div style="font-size: 14px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border-color);">📅 ${dayTitle}</div>`;
-        
-        // Сортуємо оновлення всередині дня від новішого до старішого
-        const sortedEntries = grouped[day].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        const sortedEntries = grouped[day].sort((a, b) => {
+            return compareVersions(b.version || '0', a.version || '0');
+        });
 
         sortedEntries.forEach(entry => {
             html += `<div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 10px;">`;
-            
-            // ДОДАНО ЧАС СЮДИ 👇
-            html += `<div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-                <span>${isEn ? 'Version' : 'Версія'}: <b style="color: var(--text-primary); font-size: 13px;">${entry.version}</b> <span style="font-size: 11px; font-weight: normal;">(${formatDate(entry.date)})</span></span>
+
+            const timeStr = new Date(entry.date).toLocaleString(isEn ? 'en-GB' : 'uk-UA', {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            html += `<div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">
+                <span>${isEn ? 'Version' : 'Версія'}: <b style="color: var(--text-primary); font-size: 13px;">${entry.version || '?'}</b> <span style="font-size: 11px; font-weight: normal;">(${timeStr})</span></span>
             </div>`;
 
             html += `<ul style="list-style: none; padding: 0; margin: 0;">`;
 
-            if (entry.added && entry.added.length > 0) {
-                const names = entry.added.slice(0, 5).join(', ') + (entry.added.length > 5 ? '...' : '');
-                html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">➕ ${isEn ? 'Added: ' : 'Додано: '}${names}</li>`;
-            }
+                                   if (entry.added && entry.added.length > 0) {
+    html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">📌 <b>${isEn ? 'ADDED:' : 'ДОДАНО:'}</b><br>`;
+    entry.added.forEach(name => {
+        let displayName = name;
+        // 👇 УНІВЕРСАЛЬНИЙ ПОШУК 👇
+        const allDrones = [...(D.ua || []), ...(D.ru || [])];
+        const drone = allDrones.find(d => d.n === name || d.nr === name);
+        if (drone) {
+            displayName = isEn ? (drone.nr || drone.n) : drone.n;
+        }
+        html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">✓ ${displayName}</span><br>`;
+    });
+    html += `</li>`;
+}
 
-            if (entry.removed && entry.removed.length > 0) {
-                const names = entry.removed.slice(0, 5).join(', ') + (entry.removed.length > 5 ? '...' : '');
-                html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">➖ ${isEn ? 'Removed: ' : 'Видалено: '}${names}</li>`;
-            }
+           if (entry.removed && entry.removed.length > 0) {
+    html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">➖ <b>${isEn ? 'Removed:' : 'Видалено:'}</b><br>`;
+    entry.removed.forEach(name => {
+        let displayName = name;
+        // 👇 УНІВЕРСАЛЬНИЙ ПОШУК 👇
+        const allDrones = [...(D.ua || []), ...(D.ru || [])];
+        const drone = allDrones.find(d => d.n === name || d.nr === name);
+        if (drone) {
+            displayName = isEn ? (drone.nr || drone.n) : drone.n;
+        }
+        html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">• ${displayName}</span><br>`;
+    });
+    html += `</li>`;
+}
 
             if (entry.updated && entry.updated.length > 0) {
                 entry.updated.forEach(item => {
-                    const fields = item.fields.map(f => isEn ? f.en : f.uk).join(', ');
-                    html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">🔄 ${item.name}: ${isEn ? 'updated ' : 'оновлено '}${fields}</li>`;
+                    const rawFields = item.fields || [];
+                    const uniqueFields = [];
+                    const used = new Set();
+
+                    rawFields.forEach(f => {
+                        const ukLabel = f.uk;
+                        const enLabel = f.en;
+
+                        if (ukLabel.endsWith('(EN)')) {
+                            const baseUk = ukLabel.replace(' (EN)', '');
+                            if (rawFields.some(x => x.uk === baseUk)) return;
+                        }
+                        if (used.has(ukLabel)) return;
+                        used.add(ukLabel);
+                        uniqueFields.push(isEn ? enLabel : ukLabel);
+                    });
+
+                                        if (uniqueFields.length > 0) {
+                        // 👇 УНІВЕРСАЛЬНИЙ ПОШУК ДЛЯ НАЗВИ ДРОНА 👇
+                        let displayDroneName = item.name;
+                        const allDrones = [...(D.ua || []), ...(D.ru || [])];
+                        const drone = allDrones.find(d => d.n === item.name || d.nr === item.name);
+                        if (drone) {
+                            displayDroneName = isEn ? (drone.nr || drone.n) : drone.n;
+                        }
+                        // 👆 КІНЕЦЬ ПОШУКУ 👆
+
+                        html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">🔄 <b>${displayDroneName}:</b><br>`;
+                        uniqueFields.forEach(field => {
+                            let displayField = field;
+                            if (isEn) {
+                                const dict = {
+                                    "Назва (укр)": "Name (ukr)",
+                                    "Назва (англ)": "Name (eng)",
+                                    "Висота": "Altitude",
+                                    "Швидкість": "Speed",
+                                    "Маса": "Weight",
+                                    "Навантаження": "Payload",
+                                    "Дальність": "Range",
+                                    "Час польоту": "Flight time",
+                                    "Двигун": "Engine",
+                                    "Тип": "Type",
+                                    "Опис": "Description",
+                                    "Модифікації": "Modifications",
+                                    "Галерея фото": "Photo gallery"
+                                };
+                                displayField = dict[field] || field;
+                            }
+                            html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">• ${isEn ? 'updated ' : 'оновлено '}${displayField}</span><br>`;
+                        });
+                        html += `</li>`;
+                    }
                 });
             }
 
-            if (entry.versionChange) {
+            if (entry.versionChange && entry.versionChange.from !== entry.versionChange.to) {
                 html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">📝 ${isEn ? 'Database updated' : 'Базу оновлено'} (${isEn ? 'version' : 'версія'} ${entry.versionChange.from} → ${entry.versionChange.to})</li>`;
             }
 
-            html += `</ul>`;
-            html += `</div>`;
+            html += `</ul></div>`;
         });
-        
+
         html += `</div>`;
     }
-
-    html += `<button onclick="clearUpdateHistory()" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: #ff6b6b; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px;">
-        🗑️ ${isEn ? 'Clear history' : 'Очистити історію'}
-    </button>`;
 
     container.innerHTML = html;
 };
 
-// Очищення історії
+// Очищення історії (розумне)
 window.clearUpdateHistory = function() {
     if (confirm(localStorage.getItem('bpla_lang') === 'en' ? 'Clear update history?' : 'Очистити історію оновлень?')) {
+        // Видаляємо всі збережені дані
         localStorage.removeItem('bpla_update_history');
-        renderChangelog();
+        localStorage.removeItem('bpla_update_history_cloud');
+        localStorage.removeItem('bpla_update_history_cloud_time');
+        
+        // 👇 СТАВИМО ПРАПОРЕЦЬ 👇
+        localStorage.setItem('bpla_history_cleared', 'true');
+        
+        renderChangelog(); 
     }
 };
 // ==========================================================
@@ -17486,13 +18297,13 @@ setTimeout(() => {
             console.log('✅ Застосунок успішно запущено');
               prefetchNewImages(); 
           
-            setTimeout(checkForUpdatesSilently, 3000);
+            //setTimeout(checkForUpdatesSilently, 3000);
             
            
             // Запускаємо фонове завантаження свіжих даних з GitHub
-            if (typeof loadData === 'function') {
+           // if (typeof loadData === 'function') {
               //  loadData();
-            }
+            //}
             
             
         } else {
@@ -17867,6 +18678,8 @@ if(df === 'nrk-ua') f.textContent = u.filters['nrk-ua'];
 if(df === 'raketa-ua') f.textContent = u.filters['raketa-ua'];
 if(df === 'nrk-ru') f.textContent = u.filters['nrk-ru'];
 if(df === 'raketa-ru') f.textContent = u.filters['raketa-ru'];
+if(df === 'bma-ua') f.textContent = u.filters['bma-ua'];
+    if(df === 'bma-ru') f.textContent = u.filters['bma-ru'];
 });
 // View buttons (use title attribute)
 const vbtns = document.querySelectorAll('.view-btn');
@@ -19064,6 +19877,20 @@ document.getElementById('langToggle').addEventListener('change', function() {
 
     console.log('✅ ValueFormatter + renderValue завантажено');
 })();
+window.getField = function(obj, field, lg) {
+    if (!obj) return "—";
+    if (lg === "en") {
+        const enValue = obj[field + "_en"];
+        if (enValue !== undefined && enValue !== null && enValue !== "") {
+            return enValue;
+        }
+    }
+    const ukValue = obj[field];
+    if (ukValue !== undefined && ukValue !== null && ukValue !== "") {
+        return ukValue;
+    }
+    return "—";
+};
 // === ФІКС МОВИ ПРИ ЗАВАНТАЖЕННІ СТОРІНКИ ===
 (function fixLanguageOnLoad() {
     const savedLang = localStorage.getItem('bpla_lang') || 'uk';
@@ -19333,7 +20160,7 @@ d.nr.toLowerCase().includes(searchTerm) ||
     // Генеруємо список
     listEl.innerHTML = allDrones.map(d => {
         const isSelected = cmp.includes(d.id);
-        const flag = d.c ? "🌍" : (D.ua.includes(d) ? "🇺🇦" : "🇷🇺");
+       const flag = getFlag(d);
         
         return `
         <div onclick="toggleQuickCompare('${d.id}', event)" style="display:flex; align-items:center; gap:12px; padding:12px 16px; cursor:pointer; border-bottom:1px solid var(--border-color); transition:background 0.2s;">
@@ -19423,7 +20250,7 @@ if (qcModal) {
 // ============================================================
 // ФУНКЦІЯ ЗАВАНТАЖЕННЯ ДАНИХ
 // ============================================================
-async function loadData() {
+async function loadDronesData() {
     try {
         const url = 'https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/data.json';
         const response = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
@@ -19513,7 +20340,7 @@ async function checkForDataUpdates() {
         if (!newData) {
             throw new Error('Не вдалося завантажити дані з жодного джерела. Остання помилка: ' + lastError.message);
         }
-       
+      hydrateDerivedFields(newData);   // однакові поля eng/h в обох базах перед порівнянням 
                // Порівнюємо версії
         const oldVersion = D.version || "0";
         const newVersion = newData.version || "0";
@@ -19542,7 +20369,7 @@ async function checkForDataUpdates() {
             if (added.length > 0) {
                 const names = added.map(x => isEn ? (x.nr || x.n) : x.n);
                 const displayNames = names.slice(0, 5).join(', ') + (names.length > 5 ? '...' : '');
-                changes.push(isEn ? `➕ Added: ${displayNames}` : `➕ Додано: ${displayNames}`);
+                changes.push(isEn ? `➕ ADDED: ${displayNames}` : `➕ ДОДАНО: ${displayNames}`);
                 historyAdded.push(...names);
             }
 
@@ -19570,7 +20397,9 @@ async function checkForDataUpdates() {
     'zm': { uk: 'Маса', en: 'Weight' },
     'zm_en': { uk: 'Маса (EN)', en: 'Weight (EN)' },
     'sp': { uk: 'Швидкість', en: 'Speed' },
+'sp_en': { uk: 'Швидкість (EN)', en: 'Speed (EN)' },
     'w': { uk: 'Шасі/Розмах', en: 'Chassis/Wingspan' },
+ 'w_en': { uk: 'Шасі/Розмах (EN)', en: 'Chassis/Wingspan (EN)' },
     'l': { uk: 'Довжина/Габарити', en: 'Length/Dimensions' },
     'y': { uk: 'Рік', en: 'Year' },
     'st': { uk: 'Статус', en: 'Status' },
@@ -19593,111 +20422,116 @@ async function checkForDataUpdates() {
     'i': { uk: 'Іконка', en: 'Icon' }
 };
 
-          allNew.forEach(newDrone => {
+         allNew.forEach(newDrone => {
     const oldDrone = oldMap.get(newDrone.id);
-    if (oldDrone) {
-        const diffFields = [];
-        const diffFieldsObj = [];
+    if (!oldDrone) return; // Якщо дрон новий — його вже обробили в 'added', тут пропускаємо
+
+    const diffFields = [];
+    const diffFieldsObj = [];
+    const changedKeys = new Set();
+
+    const allKeys = new Set([
+        ...Object.keys(oldDrone), 
+        ...Object.keys(newDrone)
+    ]);
+
+    const cleanString = (val) => {
+        if (typeof val === 'string') {
+            return val.trim().toLowerCase(); 
+        }
+        if (typeof val === 'object' && val !== null) {
+            return JSON.stringify(val).replace(/\s+/g, '').toLowerCase();
+        }
+        return String(val);
+    };
+
+    allKeys.forEach(key => {
+        if (key === 'id') return;
+
+        let oldVal, newVal;
         
-        // Крок 1: збираємо всі реально змінені ключі
-        const allKeys = new Set([
-            ...Object.keys(oldDrone), 
-            ...Object.keys(newDrone)
-        ]);
+        if (Array.isArray(oldDrone[key]) || Array.isArray(newDrone[key])) {
+            const oldArr = Array.isArray(oldDrone[key]) ? oldDrone[key].map(cleanString).sort() : [];
+            const newArr = Array.isArray(newDrone[key]) ? newDrone[key].map(cleanString).sort() : [];
+            oldVal = JSON.stringify(oldArr);
+            newVal = JSON.stringify(newArr);
+        } else {
+            oldVal = cleanString(oldDrone[key] || '');
+            newVal = cleanString(newDrone[key] || '');
+        }
 
-        const changedKeys = new Set();
+        if (oldVal !== newVal) {
+            changedKeys.add(key);
 
-        allKeys.forEach(key => {
-            if (['id'].includes(key)) return; 
-            
-            let oldVal, newVal;
-            
-            if (Array.isArray(oldDrone[key]) || Array.isArray(newDrone[key])) {
-                oldVal = JSON.stringify(oldDrone[key] ? [...oldDrone[key]].sort() : []);
-                newVal = JSON.stringify(newDrone[key] ? [...newDrone[key]].sort() : []);
-            } else {
-                oldVal = JSON.stringify(oldDrone[key] || '');
-                newVal = JSON.stringify(newDrone[key] || '');
-            }
-            
-            if (oldVal !== newVal) {
-                changedKeys.add(key);
-
-                // Кеш фото (без змін)
-                if (key === 'img' || key === 'imgs') {
-                    let urlsToRemove = [];
-                    if (key === 'img' && oldDrone.img) {
-                        urlsToRemove.push(oldDrone.img);
-                    } else if (key === 'imgs' && Array.isArray(oldDrone.imgs)) {
-                        urlsToRemove = oldDrone.imgs;
+            if (key === 'img' || key === 'imgs') {
+                let urlsToRemove = [];
+                if (key === 'img' && oldDrone.img) {
+                    urlsToRemove.push(oldDrone.img);
+                } else if (key === 'imgs' && Array.isArray(oldDrone.imgs)) {
+                    urlsToRemove = oldDrone.imgs;
+                }
+                urlsToRemove.forEach(url => {
+                    if (url && url.startsWith('http')) {
+                        imgCacheDB.delete(url).then(() => {
+                            console.log('🗑️ Видалено старе фото з кешу для оновлення:', url);
+                        });
                     }
-                    urlsToRemove.forEach(url => {
-                        if (url && url.startsWith('http')) {
-                            imgCacheDB.delete(url).then(() => {
-                                console.log('🗑️ Видалено старе фото з кешу для оновлення:', url);
-                            });
-                        }
-                    });
-                }
+                });
             }
-        });
+        }
+    });
 
-        // Крок 2: об'єднуємо пари "поле" + "поле_en"
-        const processedPairs = new Set();
+    const processedPairs = new Set();
 
-        changedKeys.forEach(key => {
-            if (processedPairs.has(key)) return;
+    changedKeys.forEach(key => {
+        if (processedPairs.has(key)) return;
 
-            // Якщо це "_en" поле — перевіряємо, чи є парне базове
-            if (key.endsWith('_en')) {
-                const baseKey = key.slice(0, -3); // 'kn_en' → 'kn'
-                if (changedKeys.has(baseKey)) {
-                    // Змінилися ОБИДВА — показуємо один раз з базовою назвою
-                    const label = fieldNames[baseKey] || { uk: baseKey, en: baseKey };
-                    diffFields.push(isEn ? label.en : label.uk);
-                    diffFieldsObj.push({ uk: label.uk, en: label.en });
-                    processedPairs.add(key);
-                    processedPairs.add(baseKey);
-                    return;
-                }
-                // Змінився ТІЛЬКИ _en — показуємо з позначкою "(EN)"
-                const labelEn = fieldNames[key] || { uk: key, en: key };
-                diffFields.push(isEn ? labelEn.en : labelEn.uk);
-                diffFieldsObj.push({ uk: labelEn.uk, en: labelEn.en });
-                processedPairs.add(key);
-                return;
-            }
-
-            // Базове поле без _en — перевіряємо, чи є парне _en
-            const enKey = key + '_en';
-            if (changedKeys.has(enKey)) {
-                // Змінилися ОБИДВА — показуємо один раз
-                const label = fieldNames[key] || { uk: key, en: key };
+        if (key.endsWith('_en')) {
+            const baseKey = key.slice(0, -3);
+            
+            if (changedKeys.has(baseKey)) {
+                const label = fieldNames[baseKey] || { uk: baseKey, en: baseKey };
                 diffFields.push(isEn ? label.en : label.uk);
                 diffFieldsObj.push({ uk: label.uk, en: label.en });
                 processedPairs.add(key);
-                processedPairs.add(enKey);
+                processedPairs.add(baseKey);
                 return;
             }
+            
+            const labelEn = fieldNames[key] || { uk: key, en: key };
+            diffFields.push(isEn ? labelEn.en : labelEn.uk);
+            diffFieldsObj.push({ uk: labelEn.uk, en: labelEn.en });
+            processedPairs.add(key);
+            return;
+        }
 
-            // Змінився ТІЛЬКИ базовий — показуємо як є
+        const enKey = key + '_en';
+        if (changedKeys.has(enKey)) {
             const label = fieldNames[key] || { uk: key, en: key };
             diffFields.push(isEn ? label.en : label.uk);
             diffFieldsObj.push({ uk: label.uk, en: label.en });
             processedPairs.add(key);
-        });
-        
-        if (diffFields.length > 0) {
-            const droneName = isEn ? (newDrone.nr || newDrone.n) : newDrone.n;
-            changes.push(isEn 
-                ? `🔄 ${droneName}: updated ${diffFields.join(', ')}` 
-                : `🔄 ${droneName}: оновлено ${diffFields.join(', ')}`);
-            
-            historyUpdated.push({
-                name: droneName,
-                fields: diffFieldsObj
-            });
+            processedPairs.add(enKey);
+            return;
         }
+
+        const label = fieldNames[key] || { uk: key, en: key };
+        diffFields.push(isEn ? label.en : label.uk);
+        diffFieldsObj.push({ uk: label.uk, en: label.en });
+        processedPairs.add(key);
+    });
+
+    if (diffFields.length > 0) {
+        const droneName = isEn ? (newDrone.nr || newDrone.n) : newDrone.n;
+        
+        changes.push(isEn 
+            ? `🔄 ${droneName}: updated ${diffFields.join(', ')}` 
+            : `🔄 ${droneName}: оновлено ${diffFields.join(', ')}`);
+        
+        historyUpdated.push({
+            name: droneName,
+            fields: diffFieldsObj
+        });
     }
 });
 
@@ -19717,7 +20551,13 @@ async function checkForDataUpdates() {
             }
 
             // 🆕 ЗБЕРІГАЄМО ІСТОРІЮ ОНОВЛЕНЬ
-            const historyKey = 'bpla_update_history';
+           
+
+            // Обмеження виводу для модального вікна
+           const displayChanges = changes.length > 20 ? changes.slice(0, 20).concat([isEn ? '...and more' : '...та інші']) : changes;
+
+                        showUpdateModal(isEn, displayChanges, () => {
+ const historyKey = 'bpla_update_history';
             let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
             history.unshift({
                 date: new Date().toISOString(),
@@ -19730,10 +20570,10 @@ async function checkForDataUpdates() {
             if (history.length > 50) history = history.slice(0, 50);
             localStorage.setItem(historyKey, JSON.stringify(history));
 
-            // Обмеження виводу для модального вікна
-            const displayChanges = changes.length > 8 ? changes.slice(0, 8).concat([isEn ? '...and more' : '...та інші']) : changes;
+localStorage.removeItem('bpla_history_cleared'); 
+// Це знімає прапорець. Тепер, якщо користувач перезавантажить додаток, 
+// він знову побачить ВСЮ історію з GitHub разом з новою версією.
 
-                        showUpdateModal(isEn, displayChanges, () => {
                 D = hydrateDerivedFields(newData); // 👈 ЗМІНЕНО ТУТ
                 localStorage.setItem('bpla_updated_data', JSON.stringify(D)); // 👈 ЗБЕРІГАЄМО ВЖЕ З ДВИГУНАМИ
                 render();
@@ -19924,22 +20764,22 @@ document.addEventListener('DOMContentLoaded', function() {
       en: { desc: "Description", why: "Why", example: "Example", mistakes: "Mistakes", tips: "Tips", search: "Search...", all: "All categories", title: "Cheatsheet", modal: "Select category" }
     };
 
-    async function loadData() {
-      const app = document.getElementById('cheatsheet-main');
-      app.innerHTML = '<div class="loader">⏳ Завантаження...</div>';
+    async function loadCheatsheetData() { // <--- БУЛО loadData
+    const app = document.getElementById('cheatsheet-main');
+    app.innerHTML = '<div class="loader">⏳ Завантаження...</div>';
 
-      try {
+    try {
         const response = await fetch(DATA_URL, { cache: 'no-store' });
         if (!response.ok) throw new Error('Помилка мережі');
         const freshData = await response.json();
         localStorage.setItem('uav_data_cache', JSON.stringify(freshData));
         DB = freshData;
-      } catch (error) {
+    } catch (error) {
         const cachedData = localStorage.getItem('uav_data_cache');
         DB = cachedData ? JSON.parse(cachedData) : FALLBACK_DATA;
-      }
-      initCsApp();
     }
+    initCsApp();
+}
 
    function initCsApp() {
   const t = TEXT[csState.lang];
@@ -20183,10 +21023,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Завантаження при першому відкритті
-    let isLoaded = false;
+       let isLoaded = false;
     window.initCheatsheet = () => {
         if (!isLoaded) {
-            loadData();
+            loadCheatsheetData(); // <--- ЗМІНЕНО
             isLoaded = true;
         }
     };
@@ -21224,6 +22064,7 @@ window.selectDropdownIcon = async function(element, iconName, displayText) {
         list.style.display = 'none';
     }
 
+
     // Логіка зміни іконки через Capacitor
     if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.AppIcon) {
         alert('Зміна іконки доступна лише в мобільному додатку (APK).');
@@ -21578,5 +22419,63 @@ if (langToggleBtn) {
         updateUIForRotation();
     });
 })();
+// ============================================================
+// ✅ ПЕРЕХОПЛЕННЯ КНОПКИ "ОВНОВИТИ" (updateConfirmBtn)
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    const updateBtn = document.getElementById('updateConfirmBtn');
+    
+    if (updateBtn) {
+        updateBtn.onclick = null;
+        
+        updateBtn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            updateBtn.disabled = true;
+            updateBtn.textContent = 'Оновлення...';
+            
+            try {
+                // 👇 ВАЖЛИВО: додаємо ?t=Date.now(), щоб обійти кеш 👇
+                const url = 'https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/data.json';
+                const response = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+                
+                if (!response.ok) throw new Error('Помилка мережі');
+                const freshData = await response.json();
+                
+                const currentVersion = (typeof D !== 'undefined' && D.version) ? D.version : "0";
+                const newVersion = freshData.version || "0";
+                
+                // 👇 Якщо версія однакова — просто закриваємо без alert 👇
+                if (newVersion === currentVersion) {
+                    const modal = document.getElementById('updateModal');
+                    if (modal) modal.style.display = 'none';
+                    updateBtn.disabled = false;
+                    updateBtn.textContent = 'Оновити';
+                    return;
+                }
+                
+                // Оновлюємо дані
+                localStorage.setItem('uav_data_cache', JSON.stringify(freshData));
+                D = freshData;
+                
+                if (typeof render === 'function') render();
+                if (typeof initCsApp === 'function') initCsApp();
+                
+                // Закриваємо модальне вікно
+                const modal = document.getElementById('updateModal');
+                if (modal) modal.style.display = 'none';
+                
+                updateBtn.disabled = false;
+                updateBtn.textContent = 'Оновити';
+                
+            } catch (error) {
+                alert('❌ Помилка оновлення бази: ' + error.message);
+                updateBtn.disabled = false;
+                updateBtn.textContent = 'Оновити';
+            }
+        });
+    }
+});
 </script>
 </body></html>
