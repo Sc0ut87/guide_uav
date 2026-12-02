@@ -1,6 +1,20 @@
 {
   "history": [
     {
+      "date": "2026-12-02T19:53:09.186Z",
+      "version": "1.82",
+      "added": [
+        "ВАТАГ",
+        "ЯСТРЕБ"
+      ],
+      "removed": [],
+      "updated": [],
+      "versionChange": {
+        "from": "1.81",
+        "to": "1.82"
+      }
+    },
+    {
       "date": "2026-12-01T21:30:29.380Z",
       "version": "1.81",
       "added": [
