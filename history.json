@@ -1,6 +1,19 @@
 {
   "history": [
     {
+      "date": "2026-12-02T22:20:55.343Z",
+      "version": "1.86",
+      "added": [
+        "ЛУНА НГ"
+      ],
+      "removed": [],
+      "updated": [],
+      "versionChange": {
+        "from": "1.85",
+        "to": "1.86"
+      }
+    },
+    {
       "date": "2026-12-02T21:46:02.383Z",
       "version": "1.85",
       "added": [
