@@ -5,7 +5,17 @@
       "version": "1.90",
       "added": [],
       "removed": [],
-      "updated": [],
+      "updated": [
+        {
+          "name": "АРКАНА ДЕСТРОЄР 190 MK1",
+          "fields": [
+            {
+              "uk": "Теги",
+              "en": "Tags"
+            }
+          ]
+        }
+      ],
       "versionChange": {
         "from": "1.89",
         "to": "1.90"
@@ -18,17 +28,7 @@
         "АРКАНА ДЕСТРОЄР 190 MK1"
       ],
       "removed": [],
-      "updated": [
-        {
-          "name": "АРКАНА ДЕСТРОЄР 190 MK1",
-          "fields": [
-            {
-              "uk": "Теги",
-              "en": "Tags"
-            }
-          ]
-        }
-      ],
+      "updated": [],
       "versionChange": {
         "from": "1.88",
         "to": "1.89"
