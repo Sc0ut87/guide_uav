@@ -1,9 +1,40 @@
 {
   "history": [
     {
+      "date": "2026-12-03T12:38:56.804Z",
+      "version": "1.88",
+      "added": [],
+      "removed": [],
+      "updated": [
+        {
+          "name": "ТРИТОН",
+          "fields": [
+            {
+              "uk": "Швидкість",
+              "en": "Speed"
+            },
+            {
+              "uk": "Тип шасі",
+              "en": "Chassis type"
+            },
+            {
+              "uk": "Характеристики",
+              "en": "Features"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.87",
+        "to": "1.88"
+      }
+    },
+    {
       "date": "2026-12-03T12:23:12.160Z",
       "version": "1.87",
-      "added": ["ТРИТОН"],
+      "added": [
+        "ТРИТОН"
+      ],
       "removed": [],
       "updated": [],
       "versionChange": {
@@ -15,7 +46,7 @@
       "date": "2026-12-03T12:22:25.786Z",
       "version": "1.86",
       "added": [
-        "ЛУНА НГ"      
+        "ЛУНА НГ"
       ],
       "removed": [],
       "updated": [],
