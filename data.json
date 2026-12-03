@@ -1,5 +1,5 @@
 {
-   "version": "1.90",
+   "version": "1.91",
   "ua": [
     {
       "id": "neptun",
@@ -14380,10 +14380,10 @@
   ],
   "n": "ТОЛОКА",
   "nr": "TOLOKA",
-  "t": "anpa",
-  "tl": "Безекіпажний підводний апарат (UUV)",
+  "t": "bma-ua",
+  "tl": "Безекіпажний підводний апарат (БПА)",
   "tl_en": "Unmanned Underwater Vehicle (UUV)",
-  "tg": ["anpa"],
+  "tg": ["bma-ua"],
   "r": "до 2000 км (TLK-1000) / до 1200 км (TLK-400) / до 100 км (TLK-200)",
   "r_en": "up to 2000 km (TLK-1000) / up to 1200 km (TLK-400) / up to 100 km (TLK-200)",
   "kn": "до 5000 кг (TLK-1000) / 500 кг (TLK-400) / 15 кг (TLK-200)",
@@ -14399,25 +14399,34 @@
   "y": "2025–2026",
   "st": "У розробці / морські випробування",
   "st_en": "In development / sea trials",
-  "ft": "до 3 місяців (TLK-1000) / до 60 днів (TLK-400) / до 15 днів (TLK-200)",
-  "ft_en": "up to 3 months (TLK-1000) / up to 60 days (TLK-400) / up to 15 days (TLK-200)",
-  "h": "не застосовується (підводний апарат; робоча глибина до 300 м для композитного корпусу, до 30 м для металевого)",
-  "h_en": "not applicable (underwater vehicle; working depth up to 300 m for composite hull, up to 30 m for metal hull)",
-  "eng": "дизель-електрична (TLK-1000) / гібридна (TLK-400) / електрична (TLK-200)",
-  "eng_en": "diesel-electric (TLK-1000) / hybrid (TLK-400) / electric (TLK-200)",
-  "mods": "TLK-1000 (флагман, 5 т, 2000 км), TLK-400 (середній, 500 кг, 1200 км), TLK-200 (малий, 15 кг, 100 км)",
+ "ft": "до 60 днів (TLK-1000) / до 60 днів (TLK-400) / до 15 днів (TLK-200)",
+  "ft_en": "up to 60 days (TLK-1000) / up to 60 days (TLK-400) / up to 15 days (TLK-200)",
+  "h": "до 300 м (композитний корпус) / до 30 м (металевий корпус) — TLK-1000; до 300 м — TLK-400",
+  "h_en": "up to 300 m (composite hull) / up to 30 m (metal hull) — TLK-1000; up to 300 m — TLK-400",
+  "eng": "гібридний (4 електродвигуни + ДВЗ) — TLK-1000 / TLK-400; електричний — TLK-200",
+  "eng_en": "hybrid (4 electric motors + ICE) — TLK-1000 / TLK-400; electric — TLK-200",
   "mods_en": "TLK-1000 (flagship, 5 t, 2000 km), TLK-400 (medium, 500 kg, 1200 km), TLK-200 (small, 15 kg, 100 km)",
-  "d": "«Толока» — сімейство українських багатоцільових безекіпажних підводних апаратів (UUV), розроблених компанією Toloka за підтримки кластеру Brave1. Сімейство включає три основні моделі: флагманський TLK-1000 (важкий, для ураження великих стаціонарних об'єктів, включаючи Кримський міст), середній TLK-400 (для розвідки, мінування та ударів на середній дистанції) та малий TLK-200 (для короткодистанційних місій, розвідки та мінування). Апарати мають композитні або металеві корпуси, оснащені системами автономної навігації з використанням нейронних мереж (оптична, тепловізійна, акустична, інерціальна), GNSS та AI-INS з DVL. Робоча глибина TLK-1000 — до 300 м (композит) або до 30 м (метал).",
-  "f": [
-    "Тип: безекіпажний підводний апарат (UUV)",
-    "Розробник: Toloka (за підтримки Brave1)",
-    "TLK-1000: 12 м, 5 т БЧ, 2000 км, робоча глибина до 300 м (композит)",
-    "TLK-400: 12 м, 500 кг БЧ, 1200 км",
-    "TLK-200: 2,9 м, 15 кг БЧ, 100 км",
-    "Автономність: до 3 місяців (TLK-1000)",
-    "Навігація: GNSS, AI-INS з DVL, чотири нейронні мережі (оптична, тепловізійна, акустична, інерціальна)",
-    "Силова установка: дизель-електрична (TLK-1000), гібридна (TLK-400), електрична (TLK-200)"
-  ],
+ "d": "«Толока» — сімейство українських багатоцільових безекіпажних підводних апаратів (UUV), розроблених компанією Toloka за підтримки кластеру Brave1. Сімейство включає три основні моделі: флагманський TLK-1000 (важкий, для ураження великих стаціонарних об'єктів, включаючи Кримський міст), середній TLK-400 (для розвідки, мінування та ударів на середній дистанції) та малий TLK-200 (для короткодистанційних місій, розвідки та мінування). Апарати мають композитні або металеві корпуси, оснащені системами автономної навігації з використанням нейронних мереж (оптична, тепловізійна, акустична, інерціальна), GNSS та AI-INS з DVL. Робоча глибина TLK-1000 — до 300 м (композит) або до 30 м (метал).",
+"d_en": "Toloka is a family of Ukrainian multi-purpose unmanned underwater vehicles (UUVs) developed by Toloka with support from the Brave1 cluster. The family includes three main models: the flagship TLK-1000 (heavy, for striking large stationary targets, including the Crimean Bridge), the medium TLK-400 (reconnaissance, mining, and medium-range strikes), and the small TLK-200 (short-range missions, reconnaissance, and mining). The vehicles have composite or metal hulls and are equipped with autonomous navigation systems using neural networks (optical, thermal, acoustic, inertial), GNSS, and AI-INS with DVL. Working depth of TLK-1000 — up to 300 m (composite) or up to 30 m (metal).",
+
+"f": [
+  "Тип: безекіпажний підводний апарат (UUV)",
+  "Розробник: Toloka (за підтримки Brave1)",
+  "TLK-1000: 12 м, 5 т БЧ, 2000 км, автономність до 60 днів, робоча глибина до 300 м (композит)",
+  "TLK-400: 12 м, 500 кг БЧ, 1200 км, автономність до 60 днів, робоча глибина до 300 м",
+  "TLK-200: 2,9 м, 15 кг БЧ, 100 км, автономність до 15 днів",
+  "Навігація: GNSS, AI-INS з DVL, чотири нейронні мережі (оптична, тепловізійна, акустична, інерціальна)",
+  "Силова установка: гібридна (4 електродвигуни + ДВЗ) — TLK-1000/TLK-400; електрична — TLK-200"
+],
+"f_en": [
+  "Type: unmanned underwater vehicle (UUV)",
+  "Developer: Toloka (with Brave1 support)",
+  "TLK-1000: 12 m, 5 t warhead, 2000 km, endurance up to 60 days, working depth up to 300 m (composite)",
+  "TLK-400: 12 m, 500 kg warhead, 1200 km, endurance up to 60 days, working depth up to 300 m",
+  "TLK-200: 2.9 m, 15 kg warhead, 100 km, endurance up to 15 days",
+  "Navigation: GNSS, AI-INS with DVL, four neural networks (optical, thermal, acoustic, inertial)",
+  "Powerplant: hybrid (4 electric motors + ICE) — TLK-1000/TLK-400; electric — TLK-200"
+],
   "i": "🤿",
   "c": "ua"
 },
