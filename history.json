@@ -1,6 +1,17 @@
 {
   "history": [
     {
+      "date": "2026-12-03T12:23:12.160Z",
+      "version": "1.87",
+      "added": [],
+      "removed": [],
+      "updated": [],
+      "versionChange": {
+        "from": "1.86",
+        "to": "1.87"
+      }
+    },
+    {
       "date": "2026-12-03T12:22:25.786Z",
       "version": "1.86",
       "added": [
