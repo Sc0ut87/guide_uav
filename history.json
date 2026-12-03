@@ -1,13 +1,23 @@
 {
   "history": [
     {
-      "date": "2026-12-03T15:24:07.493Z",
+      "date": "2026-12-03T15:27:49.888Z",
       "version": "1.89",
       "added": [
         "АРКАНА ДЕСТРОЄР 190 MK1"
       ],
       "removed": [],
-      "updated": [],
+      "updated": [
+        {
+          "name": "АРКАНА ДЕСТРОЄР 190 MK1",
+          "fields": [
+            {
+              "uk": "Теги",
+              "en": "Tags"
+            }
+          ]
+        }
+      ],
       "versionChange": {
         "from": "1.88",
         "to": "1.89"
