@@ -1,5 +1,5 @@
 {
-   "version": "1.87",
+   "version": "1.88",
   "ua": [
     {
       "id": "neptun",
@@ -12447,10 +12447,10 @@
   "kn_en": "up to 200 kg",
   "zm": "не вказано",
   "zm_en": "not specified",
-  "sp": "не вказано",
-  "sp_en": "not specified",
-  "w": "не вказано",
-  "w_en": "not specified",
+ "sp": "до 20 км/год (суходолом); до 5 км/год (водою)",
+  "sp_en": "up to 20 km/h (land); up to 5 km/h (water)",
+  "w": "8×8 (восьмиколісне шасі з приводом на всі колеса)",
+  "w_en": "8×8 (eight-wheeled chassis with all-wheel drive)",
   "l": "не вказано",
   "l_en": "not specified",
   "y": "2026",
@@ -12469,7 +12469,8 @@
   "f": [
     "Тип: наземний роботизований комплекс-амфібія (НРК)",
     "Статус: кодифіковано та допущено до експлуатації (грудень 2026)",
-    "Колісна формула: 8×8",
+    "Колісна формула: 8×8 (восьмиколісне шасі з приводом на всі колеса)",
+      "Швидкість до 20 км/год (суходолом); до 5 км/год (водою)",
     "Вантажність: до 200 кг",
     "Запас ходу (суходолом): до 60 км",
     "Запас ходу (водою): до 8 км",
@@ -12482,7 +12483,8 @@
   "f_en": [
     "Type: amphibious unmanned ground vehicle (UGV)",
     "Status: codified and cleared for use (December 2026)",
-    "Drive configuration: 8×8",
+   "Drive configuration: 8×8 (eight-wheeled chassis with all-wheel drive)",
+    "Speed up to 20 km/h (land); up to 5 km/h (water)",
     "Payload: up to 200 kg",
     "Range (land): up to 60 km",
     "Range (water): up to 8 km",
