@@ -18034,6 +18034,60 @@ function compareVersions(a, b) {
     return 0;
 }
 
+// Категорія дрона за тегами tg (nrk-*, raketa-*, bma-*), інакше звичайний БпЛА
+function detectKind(drone) {
+    const tags = []
+        .concat(drone.tg || [], drone.t || [])
+        .filter(x => typeof x === 'string')
+        .join(' ')
+        .toLowerCase();
+    if (tags.includes('nrk'))    return 'nrk';
+    if (tags.includes('raketa')) return 'raketa';
+    if (tags.includes('bma'))    return 'bma';
+    return 'uav';
+}
+
+// М'який пошук дрона за назвою (враховує перейменування)
+// М'який пошук дрона за назвою (враховує перейменування)
+function findByName(list, name) {
+    const norm = s => String(s || '').toLowerCase()
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .trim()
+    .replace(/^[a-zа-яіїєґ]{1,4}-?\d+[a-z]?\s+(?=\S)/i, '');
+    const n = norm(name);
+    if (!n) return undefined;
+
+    const all = (list || []).map(x => ({ x, a: norm(x.n), b: norm(x.nr) }));
+
+    // 1. точний збіг
+    let r = all.find(o => o.a === n || o.b === n);
+    if (r) return r.x;
+
+    // 2. часткові збіги (враховують перейменування)
+    r = all.find(o => [o.a, o.b].some(s => s && (
+        s.startsWith(n) || n.startsWith(s) ||
+        (s.length > 4 && n.includes(s)) ||
+        (n.length > 4 && s.includes(n)) ||
+        s.split(' / ').some(p => p === n || (p.length > 4 && n.includes(p)))
+    )));
+    return r ? r.x : undefined;
+}
+
+// Напис на кшталт "укр НРК" або "рос БпЛА"; для видалених із бази дронів порожній
+function getChangelogPrefix(name, isEn) {
+    const inUa = findByName(D.ua, name);
+    const inRu = findByName(D.ru, name);
+    const drone = inUa || inRu;
+    if (!drone) return '';
+
+    const country = inUa ? (isEn ? 'UA' : 'укр') : (isEn ? 'RU' : 'рос');
+    const kinds = isEn
+        ? { nrk: 'UGV', raketa: 'MISSILE', bma: 'USV', uav: 'UAV' }
+        : { nrk: 'НРК', raketa: 'РАКЕТА', bma: 'БМА', uav: 'БпЛА' };
+    return country + ' ' + kinds[detectKind(drone)];
+}
+
+
 window.renderChangelog = async function() {
     const container = document.getElementById('changelog-content');
     const title = document.getElementById('changelog-title');
@@ -18161,7 +18215,8 @@ history = history.filter(h => compareVersions(h.version || '0', installedVersion
         if (drone) {
             displayName = isEn ? (drone.nr || drone.n) : drone.n;
         }
-        html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">✓ ${displayName}</span><br>`;
+      const prefix = getChangelogPrefix(name, isEn);
+html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">✓ ${displayName}${prefix ? ' <span style="color: var(--text-muted); font-size: 12px;">(' + prefix + ')</span>' : ''}</span><br>`;
     });
     html += `</li>`;
 }
