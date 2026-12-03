@@ -1,6 +1,27 @@
 {
   "history": [
     {
+      "date": "2026-12-03T19:33:34.965Z",
+      "version": "1.92",
+      "added": [],
+      "removed": [],
+      "updated": [
+        {
+          "name": "ТОЛОКА",
+          "fields": [
+            {
+              "uk": "Модифікації",
+              "en": "Modifications"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.91",
+        "to": "1.92"
+      }
+    },
+    {
       "date": "2026-12-03T19:18:56.865Z",
       "version": "1.91",
       "added": [],
