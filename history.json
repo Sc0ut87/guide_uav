@@ -1,6 +1,59 @@
 {
   "history": [
     {
+      "date": "2026-12-03T19:18:56.865Z",
+      "version": "1.91",
+      "added": [],
+      "removed": [],
+      "updated": [
+        {
+          "name": "ТОЛОКА",
+          "fields": [
+            {
+              "uk": "Тип (категорія)",
+              "en": "Type (category)"
+            },
+            {
+              "uk": "Тип (опис)",
+              "en": "Type (description)"
+            },
+            {
+              "uk": "Теги",
+              "en": "Tags"
+            },
+            {
+              "uk": "Час польоту",
+              "en": "Flight time"
+            },
+            {
+              "uk": "Висота",
+              "en": "Altitude"
+            },
+            {
+              "uk": "Двигун",
+              "en": "Engine"
+            },
+            {
+              "uk": "Модифікації",
+              "en": "Modifications"
+            },
+            {
+              "uk": "Характеристики",
+              "en": "Features"
+            },
+            {
+              "uk": "Опис (EN)",
+              "en": "Description (EN)"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.90",
+        "to": "1.91"
+      }
+    },
+    {
       "date": "2026-12-03T15:32:01.979Z",
       "version": "1.90",
       "added": [],
