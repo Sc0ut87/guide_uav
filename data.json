@@ -1,5 +1,5 @@
 {
-   "version": "1.91",
+   "version": "1.92",
   "ua": [
     {
       "id": "neptun",
@@ -14405,7 +14405,8 @@
   "h_en": "up to 300 m (composite hull) / up to 30 m (metal hull) — TLK-1000; up to 300 m — TLK-400",
   "eng": "гібридний (4 електродвигуни + ДВЗ) — TLK-1000 / TLK-400; електричний — TLK-200",
   "eng_en": "hybrid (4 electric motors + ICE) — TLK-1000 / TLK-400; electric — TLK-200",
-  "mods_en": "TLK-1000 (flagship, 5 t, 2000 km), TLK-400 (medium, 500 kg, 1200 km), TLK-200 (small, 15 kg, 100 km)",
+ "mods": "TLK-1000 (флагман, 5 т, 2000 км, знищення великих стаціонарних об'єктів); TLK-400 (середній, 500 кг, 1200 км, розвідка/мінування/ретрансляція); TLK-200 (малий, 15 кг, 100 км, короткодистанційні місії)",
+  "mods_en": "TLK-1000 (flagship, 5 t, 2000 km, destruction of large stationary targets); TLK-400 (medium, 500 kg, 1200 km, reconnaissance/mining/relay); TLK-200 (small, 15 kg, 100 km, short-range missions)",
  "d": "«Толока» — сімейство українських багатоцільових безекіпажних підводних апаратів (UUV), розроблених компанією Toloka за підтримки кластеру Brave1. Сімейство включає три основні моделі: флагманський TLK-1000 (важкий, для ураження великих стаціонарних об'єктів, включаючи Кримський міст), середній TLK-400 (для розвідки, мінування та ударів на середній дистанції) та малий TLK-200 (для короткодистанційних місій, розвідки та мінування). Апарати мають композитні або металеві корпуси, оснащені системами автономної навігації з використанням нейронних мереж (оптична, тепловізійна, акустична, інерціальна), GNSS та AI-INS з DVL. Робоча глибина TLK-1000 — до 300 м (композит) або до 30 м (метал).",
 "d_en": "Toloka is a family of Ukrainian multi-purpose unmanned underwater vehicles (UUVs) developed by Toloka with support from the Brave1 cluster. The family includes three main models: the flagship TLK-1000 (heavy, for striking large stationary targets, including the Crimean Bridge), the medium TLK-400 (reconnaissance, mining, and medium-range strikes), and the small TLK-200 (short-range missions, reconnaissance, and mining). The vehicles have composite or metal hulls and are equipped with autonomous navigation systems using neural networks (optical, thermal, acoustic, inertial), GNSS, and AI-INS with DVL. Working depth of TLK-1000 — up to 300 m (composite) or up to 30 m (metal).",
 
