@@ -3,7 +3,7 @@
     {
       "date": "2026-12-03T12:23:12.160Z",
       "version": "1.87",
-      "added": [],
+      "added": ["ТРИТОН"],
       "removed": [],
       "updated": [],
       "versionChange": {
@@ -15,8 +15,7 @@
       "date": "2026-12-03T12:22:25.786Z",
       "version": "1.86",
       "added": [
-        "ЛУНА НГ",
-        "ТРИТОН"
+        "ЛУНА НГ"      
       ],
       "removed": [],
       "updated": [],
