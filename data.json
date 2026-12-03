@@ -13352,7 +13352,7 @@
   "t": "recon",
   "tl": "Безпілотний авіаційний комплекс (БпАК)",
   "tl_en": "Unmanned Aircraft System (UAS)",
-  "tg": ["recon, attack"],
+  "tg": ["recon", "attack"],
   "r": "до 50 км",
   "r_en": "up to 50 km",
   "kn": "3,5 кг (бойове навантаження)",
