@@ -1,6 +1,27 @@
 {
   "history": [
     {
+      "date": "2026-12-05T16:25:19.711Z",
+      "version": "1.93",
+      "added": [],
+      "removed": [],
+      "updated": [
+        {
+          "name": "ТУ-141 «СТРИЖ»",
+          "fields": [
+            {
+              "uk": "Галерея фото",
+              "en": "Photo gallery"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.92",
+        "to": "1.93"
+      }
+    },
+    {
       "date": "2026-12-03T19:33:34.965Z",
       "version": "1.92",
       "added": [],
