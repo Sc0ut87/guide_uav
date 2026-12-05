@@ -1,5 +1,5 @@
 {
-   "version": "1.92",
+   "version": "1.93",
   "ua": [
     {
       "id": "neptun",
@@ -2018,6 +2018,10 @@
     {
       "id": "tu141",
       "img": "images/tu141.jpg",
+ "imgs": [
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/tu141-2.jpg",
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/tu141-3.jpg"
+  ],
       "n": "ТУ-141 «СТРИЖ»",
       "nr": "TU-141 STRIZH",
       "t": "long",
