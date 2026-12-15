@@ -9812,11 +9812,11 @@
     },
     {
       "id": "ratelh",
-      "img": "ratelh.jpg",
+      "img": "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/ratelh.jpg",
   "imgs": [
-        "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/"ratelh-2.jpg",
-        "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/"ratelh-3.jpg"
-           ],
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/ratelh-2.jpg",
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/ratelh-3.jpg"
+  ],
       "n": "РАТЕЛЬ-H",
       "nr": "RATEL-H",
       "t": "nrk-ua",
