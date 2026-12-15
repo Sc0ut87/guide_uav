@@ -1,6 +1,103 @@
 {
   "history": [
     {
+      "date": "2026-12-15T19:35:10.454Z",
+      "version": "1.94",
+      "added": [
+        "ХМАРИНКА",
+        "ПАЙК",
+        "ДОМІНОР"
+      ],
+      "removed": [],
+      "updated": [
+        {
+          "name": "СТЕПОВИЙ ВІТЕР",
+          "fields": [
+            {
+              "uk": "Головне фото",
+              "en": "Main photo"
+            },
+            {
+              "uk": "Назва (укр)",
+              "en": "Name (UK)"
+            },
+            {
+              "uk": "Назва (англ)",
+              "en": "Name (EN)"
+            },
+            {
+              "uk": "Тип (опис)",
+              "en": "Type (description)"
+            },
+            {
+              "uk": "Теги",
+              "en": "Tags"
+            },
+            {
+              "uk": "Дальність",
+              "en": "Range"
+            },
+            {
+              "uk": "Швидкість",
+              "en": "Speed"
+            },
+            {
+              "uk": "Розмах крила",
+              "en": "Wingspan"
+            },
+            {
+              "uk": "Довжина",
+              "en": "Length"
+            },
+            {
+              "uk": "Статус",
+              "en": "Status"
+            },
+            {
+              "uk": "Висота",
+              "en": "Altitude"
+            },
+            {
+              "uk": "Двигун",
+              "en": "Engine"
+            },
+            {
+              "uk": "Модифікації",
+              "en": "Modifications"
+            },
+            {
+              "uk": "Опис",
+              "en": "Description"
+            },
+            {
+              "uk": "Характеристики",
+              "en": "Features"
+            },
+            {
+              "uk": "Галерея фото",
+              "en": "Photo gallery"
+            },
+            {
+              "uk": "Навантаження (EN)",
+              "en": "Payload (EN)"
+            },
+            {
+              "uk": "Маса (EN)",
+              "en": "Weight (EN)"
+            },
+            {
+              "uk": "Час польоту (EN)",
+              "en": "Flight time (EN)"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "1.93",
+        "to": "1.94"
+      }
+    },
+    {
       "date": "2026-12-05T16:25:19.711Z",
       "version": "1.93",
       "added": [],
