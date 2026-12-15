@@ -1,5 +1,5 @@
 {
-   "version": "1.96",
+   "version": "1.97",
   "ua": [
     {
       "id": "neptun",
@@ -3086,7 +3086,7 @@
   "t": "attack",
   "tl": "Важкий багатофункціональний гексакоптер (логістика / евакуація / ударні місії)",
   "tl_en": "Heavy multi-role hexacopter (logistics / CASEVAC / strike missions)",
-  "tg": ["attack", "multirotor"],
+  "tg": ["attack"],
   "r": "до 25 км (штатна дальність з поверненням; залежить від конфігурації батарей і навантаження)",
   "r_en": "up to 25 km (standard range with return; depends on battery configuration and payload)",
   "kn": "70–90 кг (штатне корисне навантаження); максимально зафіксовано 130–135 кг на коротких дистанціях",
@@ -9812,7 +9812,11 @@
     },
     {
       "id": "ratelh",
-      "img": "images/518602f878921e4a.jpg",
+      "img": "ratelh.jpg",
+  "imgs": [
+        "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/"ratelh-2.jpg",
+        "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/"ratelh-3.jpg"
+           ],
       "n": "РАТЕЛЬ-H",
       "nr": "RATEL-H",
       "t": "nrk-ua",
