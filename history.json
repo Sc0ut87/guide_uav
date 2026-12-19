@@ -1,6 +1,45 @@
 {
   "history": [
     {
+      "date": "2026-12-19T21:50:46.743Z",
+      "version": "2.02",
+      "added": [],
+      "removed": [],
+      "updated": [
+        {
+          "name": "РАТЕЛЬ-Н",
+          "fields": [
+            {
+              "uk": "Назва (укр)",
+              "en": "Name (UK)"
+            }
+          ]
+        },
+        {
+          "name": "Д-21",
+          "fields": [
+            {
+              "uk": "Головне фото",
+              "en": "Main photo"
+            }
+          ]
+        },
+        {
+          "name": "Богомол",
+          "fields": [
+            {
+              "uk": "Назва (англ)",
+              "en": "Name (EN)"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "2.01",
+        "to": "2.02"
+      }
+    },
+    {
       "date": "2026-12-17T23:43:00.612Z",
       "version": "2.01",
       "added": [
