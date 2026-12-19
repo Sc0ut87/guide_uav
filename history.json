@@ -1,6 +1,19 @@
 {
   "history": [
     {
+      "date": "2026-12-19T22:32:13.982Z",
+      "version": "2.03",
+      "added": [
+        "Д-21-12Р"
+      ],
+      "removed": [],
+      "updated": [],
+      "versionChange": {
+        "from": "2.02",
+        "to": "2.03"
+      }
+    },
+    {
       "date": "2026-12-19T21:50:46.743Z",
       "version": "2.02",
       "added": [],
