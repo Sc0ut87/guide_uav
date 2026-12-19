@@ -1,5 +1,5 @@
 {
-   "version": "2.01",
+   "version": "2.02",
   "ua": [
     {
       "id": "neptun",
@@ -10135,7 +10135,7 @@
     "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/ratelh-2.jpg",
     "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/ratelh-3.jpg"
   ],
-      "n": "РАТЕЛЬ-H",
+      "n": "РАТЕЛЬ-Н",
       "nr": "RATEL-H",
       "t": "nrk-ua",
       "tl": "Наземний роботизований комплекс (НРК)",
@@ -11136,7 +11136,7 @@
     },
     {
       "id": "d21",
-      "img": "images/137aeb91511a79e3.webp",
+      "img": "images/d21.jpg",
       "n": "Д-21",
       "nr": "D-21",
       "t": "nrk",
@@ -11213,7 +11213,7 @@
       "id": "bogomol",
       "img": "images/bogomol.jpg",
       "n": "Богомол",
-      "nr": "Bogomol / Mantis",
+      "nr": "Bogomol",
       "t": "nrk-ua",
       "tl": "Наземний робототехнічний комплекс (НРК)",
       "tg": [
