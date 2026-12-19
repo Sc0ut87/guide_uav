@@ -1,5 +1,5 @@
 {
-   "version": "2.03",
+   "version": "2.04",
   "ua": [
     {
       "id": "neptun",
@@ -11136,7 +11136,7 @@
     },
     {
       "id": "d21",
-      "img": "images/d21.jpg",
+      "img": "images/d211.jpg",
       "n": "Д-21",
       "nr": "D-21",
       "t": "nrk",
