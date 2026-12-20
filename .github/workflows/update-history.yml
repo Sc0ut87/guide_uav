@@ -46,13 +46,13 @@ jobs:
           const oldMap = new Map(oldDrones.map(d => [d.id, d]));
           const newMap = new Map(newDrones.map(d => [d.id, d]));
 
-          const added = newDrones
-            .filter(d => !oldMap.has(d.id))
-            .map(d => d.n || d.nr || d.id);
+          const addedDrones = newDrones.filter(d => !oldMap.has(d.id));
+          const added = addedDrones.map(d => d.n || d.nr || d.id);
+          const addedIds = addedDrones.map(d => d.id);
 
-          const removed = oldDrones
-            .filter(d => !newMap.has(d.id))
-            .map(d => d.n || d.nr || d.id);
+          const removedDrones = oldDrones.filter(d => !newMap.has(d.id));
+          const removed = removedDrones.map(d => d.n || d.nr || d.id);
+          const removedIds = removedDrones.map(d => d.id);
 
           const updated = [];
           
@@ -228,6 +228,7 @@ jobs:
 
             if (changedFields.length > 0) {
               updated.push({
+                id: newD.id,
                 name: newD.n || newD.nr || newD.id,
                 fields: changedFields
               });
@@ -248,17 +249,29 @@ jobs:
           if (existingEntry) {
             console.log(`📝 Дописуємо зміни до існуючої версії ${newVersion}`);
             
-            added.forEach(name => {
-              if (!existingEntry.added.includes(name)) existingEntry.added.push(name);
+            // id зберігаємо паралельними списками (addedIds[i] відповідає added[i])
+            if (!existingEntry.addedIds) existingEntry.addedIds = existingEntry.added.map(() => null);
+            if (!existingEntry.removedIds) existingEntry.removedIds = existingEntry.removed.map(() => null);
+
+            added.forEach((name, i) => {
+              if (!existingEntry.added.includes(name)) {
+                existingEntry.added.push(name);
+                existingEntry.addedIds.push(addedIds[i]);
+              }
             });
-            
-            removed.forEach(name => {
-              if (!existingEntry.removed.includes(name)) existingEntry.removed.push(name);
+
+            removed.forEach((name, i) => {
+              if (!existingEntry.removed.includes(name)) {
+                existingEntry.removed.push(name);
+                existingEntry.removedIds.push(removedIds[i]);
+              }
             });
             
             updated.forEach(newUpdate => {
-              const existingUpdate = existingEntry.updated.find(u => u.name === newUpdate.name);
+              const existingUpdate = existingEntry.updated.find(u => (newUpdate.id && u.id === newUpdate.id) || u.name === newUpdate.name);
               if (existingUpdate) {
+                if (!existingUpdate.id) existingUpdate.id = newUpdate.id;
+                existingUpdate.name = newUpdate.name;
                 newUpdate.fields.forEach(field => {
                   const exists = existingUpdate.fields.some(f => f.uk === field.uk);
                   if (!exists) existingUpdate.fields.push(field);
@@ -282,7 +295,9 @@ jobs:
               date: new Date().toISOString(),
               version: newVersion,
               added: added,
+              addedIds: addedIds,
               removed: removed,
+              removedIds: removedIds,
               updated: updated,
               versionChange: {
                 from: oldVersion,
