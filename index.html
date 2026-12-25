@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang=uk><head><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name=theme-color content=#0d0d0d><title>ДОВІДНИК БПЛА</title>
 <script>
 // ✅ ФУНКЦІЇ ДЛЯ ГАЛЕРЕЇ ФОТО
-const MAX_PHOTOS_PER_DRONE = 5;
+const MAX_PHOTOS_PER_DRONE = 4;
 
 
 // ============================================================
@@ -51,7 +51,6 @@ const imgCacheDB = {
         });
     },
 
-    // 👇 ДОДАНО МЕТОД ДЛЯ ВИДАЛЕННЯ 👇
     async delete(url) {
         if (!this.db) await this.init();
         return new Promise((resolve) => {
@@ -62,61 +61,204 @@ const imgCacheDB = {
             request.onerror = () => resolve(false);
         });
     }
-    // 👆 КІНЕЦЬ ВСТАВКИ 👆
 };
 
 // Функція для отримання локального URL (з кешу або мережі)
 async function getCachedImageUrl(remoteUrl) {
     let blob = await imgCacheDB.get(remoteUrl);
+
+    // зіпсований запис у кеші (заглушка): видаляємо і качаємо наново
+    if (blob && !(blob.size > 500 && blob.type.startsWith('image/'))) {
+        await imgCacheDB.delete(remoteUrl);
+        blob = null;
+    }
+
     if (!blob) {
         try {
             const response = await fetch(remoteUrl);
             if (!response.ok) throw new Error('Network error');
             blob = await response.blob();
+            if (!(blob.size > 500 && blob.type.startsWith('image/'))) return null;
             await imgCacheDB.set(remoteUrl, blob);
         } catch (e) {
             console.warn('Не вдалося завантажити фото:', remoteUrl);
-            return null; 
+            return null;
         }
     }
     return URL.createObjectURL(blob);
 }
 
-// Фонова перевірка та завантаження нових фото з GitHub
+// Індикатор завантаження фото (створюється автоматично)
+const prefetchUI = {
+    el: null,
+    timer: null,
+    init() {
+        if (this.el) return;
+        const st = document.createElement('style');
+        st.textContent = `
+            #prefetchInd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:9999;
+                display:none;align-items:center;gap:6px;padding:5px 10px;border-radius:16px;
+                background:rgba(0,0,0,.7);color:#fff;font:600 12px -apple-system,Segoe UI,Roboto,sans-serif;
+                border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px);cursor:pointer}
+            #prefetchInd .pdot{width:10px;height:10px;border-radius:50%;background:#ff3b30}
+            #prefetchInd.loading .pdot{background:#ff3b30;animation:pfpulse 1s infinite}
+            #prefetchInd.done .pdot{background:#34c759}
+            #prefetchInd.warn .pdot{background:#ff9500}
+            @keyframes pfpulse{0%,100%{opacity:1}50%{opacity:.3}}`;
+        document.head.appendChild(st);
+        const el = document.createElement('div');
+        el.id = 'prefetchInd';
+        el.innerHTML = '<span class="pdot"></span><span class="ptxt"></span>';
+        el.onclick = () => { el.style.display = 'none'; };
+        document.body.appendChild(el);
+        this.el = el;
+    },
+    set(cls, text) {
+        this.init();
+        clearTimeout(this.timer);
+        this.el.className = cls;
+        this.el.querySelector('.ptxt').textContent = text;
+        this.el.style.display = 'flex';
+    },
+    hideLater(ms) {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => { if (this.el) this.el.style.display = 'none'; }, ms);
+    }
+};
+
+// Фонове завантаження фото з GitHub (5 потоків + індикатор)
 async function prefetchNewImages() {
-    if (!navigator.onLine) return; 
-    const allDrones = [...D.ua, ...D.ru];
-    const urlsToCache = new Set();
+    if (window._prefetching) return;
+    window._prefetching = true;
 
-    allDrones.forEach(drone => {
-        if (drone.img && drone.img.startsWith('http')) urlsToCache.add(drone.img);
-        if (drone.imgs && Array.isArray(drone.imgs)) {
-            drone.imgs.forEach(img => {
-                if (img.startsWith('http')) urlsToCache.add(img);
-            });
-        }
+    try {
+        const urls = new Set();
+[...D.ua, ...D.ru].forEach(drone => {
+    // Ті самі адреси, що показує галерея (включно з id-2 ... id-5)
+    getGalleryImages(drone).forEach(u => {
+        if (u && u.startsWith('http')) urls.add(u);
     });
+});
+        if (urls.size === 0) return;
 
-    if (urlsToCache.size === 0) return;
-    console.log(`Починаємо фонове завантаження ${urlsToCache.size} нових фото...`);
+        // Пам'ять про файли, яких немає (404): не пробуємо їх добу
+        let bad = {};
+        try { bad = JSON.parse(localStorage.getItem('bpla_img_404') || '{}'); } catch (e) {}
+        const DAY = 24 * 60 * 60 * 1000;
+        const now = Date.now();
 
-    for (const url of urlsToCache) {
-        const cached = await imgCacheDB.get(url);
-        if (!cached) {
-            try {
-                const response = await fetch(url);
-                if (response.ok) {
-                    const blob = await response.blob();
-                    await imgCacheDB.set(url, blob);
-                    console.log('✅ Завантажено:', url);
+        // Що ще треба завантажити
+        const missing = [];
+        for (const u of urls) {
+    if (bad[u] && now - bad[u] < DAY) continue;
+    const cached = await imgCacheDB.get(u);
+    if (cached && !(cached.size > 500 && cached.type.startsWith('image/'))) {
+        await imgCacheDB.delete(u);      // зіпсований запис, качаємо наново
+        missing.push(u);
+    } else if (!cached) {
+        missing.push(u);
+    }
+}
+        if (missing.length === 0) return;   // все вже в кеші, індикатор не потрібен
+
+        const total = missing.length;
+        let idx = 0, done = 0, ok = 0, netFail = 0;
+        prefetchUI.set('loading', `Фото 0/${total}`);
+
+                async function worker() {
+            while (idx < missing.length) {
+                const url = missing[idx++];
+               try {
+    const response = await fetch(url);
+    if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size > 500 && blob.type.startsWith('image/')) {
+            await imgCacheDB.set(url, blob);
+            ok++;
+        } else {
+            bad[url] = Date.now();   // не картинка (заглушка), не зберігаємо
+        }
+    } else if (response.status === 404) {
+        bad[url] = Date.now();
+    } else {
+        netFail++;
+    }
+} catch (e) {
+    netFail++;
+}
+                done++;
+                prefetchUI.set('loading', `Фото ${done}/${total}`);
+                if (done % 50 === 0) {
+                    try { localStorage.setItem('bpla_img_404', JSON.stringify(bad)); } catch (e) {}
                 }
-            } catch (e) {
-                console.warn('❌ Не вдалося завантажити:', url);
             }
         }
+
+        await Promise.all(Array.from({ length: 5 }, worker));
+
+        try { localStorage.setItem('bpla_img_404', JSON.stringify(bad)); } catch (e) {}
+
+        if (netFail > 0) {
+    if (navigator.onLine) {
+        prefetchUI.set('warn', "Завантажено не всі (немає зв'язку)");
+        prefetchUI.hideLater(3000);
+    } else if (prefetchUI.el) {
+        prefetchUI.el.style.display = 'none';
     }
-    console.log('Фонове завантаження завершено!');
+} else {
+    prefetchUI.set('done', 'Фото завантажено ✓');
+    prefetchUI.hideLater(3000);
 }
+        console.log(`Фонове завантаження завершено! Нових: ${ok}, збоїв мережі: ${netFail}`);
+    } finally {
+        window._prefetching = false;
+    }
+}
+
+function addRefreshPhotosButton() {
+    if (document.getElementById('refreshPhotosBtn')) return;
+    const header = document.querySelector('.header');
+    if (!header) return;
+
+    const st = document.createElement('style');
+  st.textContent = `
+    #refreshPhotosBtn{
+        position:absolute;
+        left:10px;
+        top:calc(50% - 8px);
+        transform:translateY(-50%);
+        z-index:5;
+        margin:0;padding:2px;
+        border:none;background:transparent;
+        color:#fff;font-size:15px;line-height:1;
+        cursor:pointer;
+        opacity:.15;
+        transition:opacity .2s;
+        text-shadow:0 1px 3px rgba(0,0,0,.8);
+    }
+    #refreshPhotosBtn:active,
+    #refreshPhotosBtn:hover{opacity:1;}`;
+    document.head.appendChild(st);
+
+    const btn = document.createElement('button');
+    btn.id = 'refreshPhotosBtn';
+    btn.textContent = '®️';
+    btn.title = 'Оновити фото';
+    btn.onclick = async () => {
+        if (window._prefetching) return;
+        try { localStorage.removeItem('bpla_img_404'); } catch (e) {}
+        btn.style.opacity = '1';
+        await prefetchNewImages();
+        btn.style.opacity = '';
+    };
+    header.appendChild(btn);
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addRefreshPhotosButton);
+} else {
+    addRefreshPhotosButton();
+}
+
 // ========================================================
 function getGalleryImages(uav) {
     const images = [];
@@ -134,11 +276,9 @@ function getGalleryImages(uav) {
                 images.push(imgSrc);
             }
         });
-    } else {
-        // 3. Якщо масиву imgs немає, використовуємо стару логіку
-        // (для тих дронів, де фото лежать в APK: id-2.jpg, id-3.jpg)
+        } else {
         const isRemote = uav.img && uav.img.startsWith('http');
-        for (let i = 2; i <= 5; i++) {
+        for (let i = 2; i <= MAX_PHOTOS_PER_DRONE; i++) {
             if (isRemote) {
                 const baseUrl = uav.img.substring(0, uav.img.lastIndexOf('/') + 1);
                 images.push(`${baseUrl}${uav.id}-${i}.jpg`);
@@ -4532,12 +4672,620 @@ body.theme-light .app-icon-dropdown-menu > div:last-child,
 body.theme-blue .app-icon-dropdown-menu > div:last-child {
     border-bottom: none !important;
 }
+/* ======================================================== */
+/* ТЕГ "БМА" (Безпілотний морський апарат) — ТЕМА "ЗАХІД СОНЦЯ" */
+/* ====================================================== */
+
+body.theme-sunset-military .tag.bma-ua {
+    background: rgba(194, 178, 128, 0.3) !important; /* Напівпрозорий золотий фон */
+    color: #f5c542 !important; /* Яскравий жовтий текст */
+    border: 1px solid rgba(245, 197, 66, 0.5) !important; /* Золота рамка */
+}
+
+body.theme-sunset-military .tag.bma-ru {
+    background: rgba(200, 50, 50, 0.25) !important; /* Напівпрозорий червоний фон */
+    color: #ff8a8a !important; /* Яскравий червоний текст */
+    border: 1px solid rgba(255, 138, 138, 0.5) !important; /* Червона рамка */
+}
+/* ===== Захід сонця: російські НРК / Ракети / БМА, різні кольори з рамками ===== */
+
+/* НРК (рос): цегляно-червоний */
+body.theme-sunset-military .tag.nrk-ru,
+body.theme-sunset-military .card-tags .tag.nrk-ru {
+    background: rgba(200, 50, 50, 0.35) !important;
+    color: #ffb4b4 !important;
+    border: 1px solid #ff6b6b !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* Ракети (рос): яскравий помаранчевий */
+body.theme-sunset-military .tag.raketa-ru,
+body.theme-sunset-military .card-tags .tag.raketa-ru {
+    background: rgba(255, 140, 0, 0.35) !important;
+    color: #ffd199 !important;
+    border: 1px solid #ff9f1a !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* БМА (рос): бірюзово-блакитний (море) */
+body.theme-sunset-military .tag.bma-ru,
+body.theme-sunset-military .card-tags .tag.bma-ru {
+    background: rgba(0, 180, 220, 0.35) !important;
+    color: #9be8f5 !important;
+    border: 1px solid #22c7e8 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+/* ===== Захід сонця: українські НРК / Ракети / БМА, різні кольори з рамками ===== */
+
+/* НРК (укр): оливково-зелений */
+body.theme-sunset-military .tag.nrk-ua,
+body.theme-sunset-military .card-tags .tag.nrk-ua {
+    background: rgba(107, 142, 35, 0.35) !important;
+    color: #c8e68a !important;
+    border: 1px solid #8fbc3a !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* Ракети (укр): золотисто-жовтий */
+body.theme-sunset-military .tag.raketa-ua,
+body.theme-sunset-military .card-tags .tag.raketa-ua {
+    background: rgba(245, 197, 66, 0.35) !important;
+    color: #fff3c4 !important;
+    border: 1px solid #f5c542 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* БМА (укр): синій */
+body.theme-sunset-military .tag.bma-ua,
+body.theme-sunset-military .card-tags .tag.bma-ua {
+    background: rgba(50, 120, 220, 0.4) !important;
+    color: #a3d0ff !important;
+    border: 1px solid #4a90e2 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+/* ===== Мультикам: російські НРК / Ракети / БМА ===== */
+
+/* НРК (рос): цегляно-червоний */
+body.theme-multicam .tag.nrk-ru,
+body.theme-multicam .card-tags .tag.nrk-ru {
+    background: rgba(200, 50, 50, 0.4) !important;
+    color: #ffb4b4 !important;
+    border: 1px solid #ff6b6b !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* Ракети (рос): яскравий помаранчевий */
+body.theme-multicam .tag.raketa-ru,
+body.theme-multicam .card-tags .tag.raketa-ru {
+    background: rgba(255, 140, 0, 0.4) !important;
+    color: #ffd199 !important;
+    border: 1px solid #ff9f1a !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* БМА (рос): бірюзово-блакитний */
+body.theme-multicam .tag.bma-ru,
+body.theme-multicam .card-tags .tag.bma-ru {
+    background: rgba(0, 180, 220, 0.4) !important;
+    color: #9be8f5 !important;
+    border: 1px solid #22c7e8 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* ===== Мультикам: українські НРК / Ракети / БМА ===== */
+
+/* НРК (укр): пісочно-золотий (оливковий загубився б на зеленому фоні) */
+body.theme-multicam .tag.nrk-ua,
+body.theme-multicam .card-tags .tag.nrk-ua {
+    background: rgba(210, 180, 140, 0.4) !important;
+    color: #f5e6c8 !important;
+    border: 1px solid #d2b48c !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* Ракети (укр): жовтий */
+body.theme-multicam .tag.raketa-ua,
+body.theme-multicam .card-tags .tag.raketa-ua {
+    background: rgba(255, 215, 0, 0.35) !important;
+    color: #fff3a0 !important;
+    border: 1px solid #ffd700 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* БМА (укр): синій */
+body.theme-multicam .tag.bma-ua,
+body.theme-multicam .card-tags .tag.bma-ua {
+    background: rgba(50, 120, 220, 0.45) !important;
+    color: #a3d0ff !important;
+    border: 1px solid #4a90e2 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+/* ============================================================ */
+/* БМА: теги з рамками (усі теми, крім Захід сонця і Мультикам)  */
+/* ============================================================ */
+
+/* ---- Темні теми: БМА (укр) — синій ---- */
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .tag.bma-ua {
+    background: rgba(50, 120, 220, 0.35) !important;
+    color: #a3d0ff !important;
+    border: 1px solid #4a90e2 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* ---- Темні теми: БМА (рос) — бірюзовий ---- */
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-silk-blue-yellow) .tag.bma-ru {
+    background: rgba(0, 180, 220, 0.35) !important;
+    color: #9be8f5 !important;
+    border: 1px solid #22c7e8 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* ---- Сланцево-бірюзова: БМА (рос) — фіолетовий ---- */
+body.theme-slate-turquoise .tag.bma-ru {
+    background: rgba(150, 80, 220, 0.35) !important;
+    color: #e0b3ff !important;
+    border: 1px solid #a66bf0 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* ---- Світлі теми (Світла, Синьо-біла): темніші кольори ---- */
+:is(body.theme-light, body.theme-blue) .tag.bma-ua {
+    background: rgba(30, 102, 200, 0.14) !important;
+    color: #0b4a9e !important;
+    border: 1px solid #1e66c8 !important;
+    font-weight: 700 !important;
+}
+:is(body.theme-light, body.theme-blue) .tag.bma-ru {
+    background: rgba(8, 145, 178, 0.14) !important;
+    color: #006b80 !important;
+    border: 1px solid #0891b2 !important;
+    font-weight: 700 !important;
+}
+/* ============================================================ */
+/* НРК / РАКЕТИ: кнопки фільтрів і теги (усі теми,              */
+/* крім Захід сонця і Мультикам)                                */
+/* ============================================================ */
+
+/* ---- ТЕМНІ ТЕМИ: кнопки ---- */
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .filters-special .filter {
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .filters-special .filter.ua-only.active {
+    background: rgba(50, 120, 220, 0.3) !important;
+    color: #a3d0ff !important;
+    border: 2px solid #4a90e2 !important;
+    font-weight: 700 !important;
+}
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .filters-special .filter.ru-only.active {
+    background: rgba(220, 50, 50, 0.3) !important;
+    color: #ffb4b4 !important;
+    border: 2px solid #ff6b6b !important;
+    font-weight: 700 !important;
+}
+
+/* ---- СВІТЛІ ТЕМИ: кнопки ---- */
+:is(body.theme-light, body.theme-blue) .filters-special .filter {
+    border: 1px solid rgba(0, 0, 0, 0.5) !important;
+}
+:is(body.theme-light, body.theme-blue) .filters-special .filter.ua-only.active {
+    background: rgba(0, 87, 184, 0.12) !important;
+    color: #0b4a9e !important;
+    border: 2px solid #0057b8 !important;
+    font-weight: 700 !important;
+}
+:is(body.theme-light, body.theme-blue) .filters-special .filter.ru-only.active {
+    background: rgba(200, 40, 40, 0.12) !important;
+    color: #a01818 !important;
+    border: 2px solid #c82828 !important;
+    font-weight: 700 !important;
+}
+
+/* ---- ТЕМНІ ТЕМИ: теги на картках ---- */
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .tag.nrk-ua {
+    background: rgba(107, 142, 35, 0.35) !important;
+    color: #c8e68a !important;
+    border: 1px solid #8fbc3a !important;
+    font-weight: 700 !important;
+}
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .tag.raketa-ua {
+    background: rgba(245, 197, 66, 0.3) !important;
+    color: #fff3c4 !important;
+    border: 1px solid #f5c542 !important;
+    font-weight: 700 !important;
+}
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .tag.nrk-ru {
+    background: rgba(200, 50, 50, 0.35) !important;
+    color: #ffb4b4 !important;
+    border: 1px solid #ff6b6b !important;
+    font-weight: 700 !important;
+}
+:is(body:not([class*="theme-"]), body.theme-orange-gradient, body.theme-woodland,
+    body.theme-cosmos, body.theme-tactical, body.theme-coal, body.theme-coal-gold,
+    body.theme-slate-turquoise, body.theme-silk-blue-yellow) .tag.raketa-ru {
+    background: rgba(255, 140, 0, 0.35) !important;
+    color: #ffd199 !important;
+    border: 1px solid #ff9f1a !important;
+    font-weight: 700 !important;
+}
+
+/* ---- СВІТЛІ ТЕМИ: теги на картках (темніші кольори) ---- */
+:is(body.theme-light, body.theme-blue) .tag.nrk-ua {
+    background: rgba(79, 121, 66, 0.15) !important;
+    color: #2f5a1f !important;
+    border: 1px solid #4f7942 !important;
+    font-weight: 700 !important;
+}
+:is(body.theme-light, body.theme-blue) .tag.raketa-ua {
+    background: rgba(200, 150, 0, 0.15) !important;
+    color: #7a5a00 !important;
+    border: 1px solid #c89600 !important;
+    font-weight: 700 !important;
+}
+:is(body.theme-light, body.theme-blue) .tag.nrk-ru {
+    background: rgba(200, 40, 40, 0.12) !important;
+    color: #a01818 !important;
+    border: 1px solid #c82828 !important;
+    font-weight: 700 !important;
+}
+:is(body.theme-light, body.theme-blue) .tag.raketa-ru {
+    background: rgba(230, 110, 0, 0.14) !important;
+    color: #9a4a00 !important;
+    border: 1px solid #e66e00 !important;
+    font-weight: 700 !important;
+}
+body.theme-woodland .tag.fpv {
+    background: rgba(180, 120, 220, 0.35) !important;
+    color: #e0b3ff !important;
+    border: 1px solid #b07ae0 !important;
+    font-weight: 700 !important;
+}
+body.theme-cosmos .card-type {
+    color: #b8c4d6 !important;
+}
+/* ===== Тактична: яскравіші картки та теги ===== */
+
+/* Рамка картки */
+body.theme-tactical .card {
+    border: 1px solid #7d9a55 !important;
+}
+
+/* Опис під назвою */
+body.theme-tactical .card-type {
+    color: #b5bfae !important;
+}
+
+body.theme-tactical .tag.recon,
+body.theme-tactical .card-tags .tag.recon {
+    background: rgba(65, 105, 225, 0.6) !important;
+    color: #ffffff !important;
+    border: 1px solid #8fb0ff !important;
+    font-weight: 700 !important;
+}
+body.theme-tactical .tag.fpv {
+    background: rgba(180, 120, 220, 0.35) !important;
+    color: #e0b3ff !important;
+    border: 1px solid #b07ae0 !important;
+    font-weight: 700 !important;
+}
+body.theme-tactical .tag.attack {
+    background: rgba(220, 60, 60, 0.35) !important;
+    color: #ffb4b4 !important;
+    border: 1px solid #ff6b6b !important;
+    font-weight: 700 !important;
+}
+body.theme-tactical .tag.loiter {
+    background: rgba(220, 180, 50, 0.35) !important;
+    color: #ffe28a !important;
+    border: 1px solid #e6c040 !important;
+    font-weight: 700 !important;
+}
+body.theme-tactical .tag.long {
+    background: rgba(50, 200, 120, 0.3) !important;
+    color: #a8f0c8 !important;
+    border: 1px solid #3fcf8a !important;
+    font-weight: 700 !important;
+}
+/* Тактична: рамка тегу "Перехоплювач" */
+body.theme-tactical .tag.intercept,
+body.theme-tactical .card-tags .tag.intercept,
+body.theme-tactical .tag.interceptor,
+body.theme-tactical .card-tags .tag.interceptor {
+    background: rgba(255, 153, 102, 0.3) !important;
+    color: #ffccb3 !important;
+    border: 1px solid #ff9966 !important;
+    font-weight: 700 !important;
+}
+/* ===== Вугільна: яскравіші картки та теги ===== */
+
+/* Рамка картки: світліша, щоб відділялась від фону */
+body.theme-coal .card {
+    border: 1px solid rgba(226, 232, 240, 0.35) !important;
+}
+
+/* Опис під назвою */
+body.theme-coal .card-type {
+    color: #b8c2d0 !important;
+}
+
+/* Теги з кольоровими рамками */
+body.theme-coal .tag.recon {
+    background: rgba(65, 105, 225, 0.4) !important;
+    color: #b3c8ff !important;
+    border: 1px solid #5b82e8 !important;
+    font-weight: 700 !important;
+}
+body.theme-coal .tag.fpv {
+    background: rgba(180, 120, 220, 0.4) !important;
+    color: #e6c4ff !important;
+    border: 1px solid #b07ae0 !important;
+    font-weight: 700 !important;
+}
+body.theme-coal .tag.attack {
+    background: rgba(220, 60, 60, 0.4) !important;
+    color: #ffc4c4 !important;
+    border: 1px solid #ff6b6b !important;
+    font-weight: 700 !important;
+}
+body.theme-coal .tag.loiter {
+    background: rgba(220, 180, 50, 0.4) !important;
+    color: #ffe9a0 !important;
+    border: 1px solid #e6c040 !important;
+    font-weight: 700 !important;
+}
+body.theme-coal .tag.long {
+    background: rgba(50, 200, 120, 0.35) !important;
+    color: #b8f5d4 !important;
+    border: 1px solid #3fcf8a !important;
+    font-weight: 700 !important;
+}
+body.theme-coal .card-tags .tag.interceptor,
+body.theme-coal .card-tags .tag.intercept {
+    background: rgba(255, 153, 102, 0.35) !important;
+    color: #ffd2b8 !important;
+    border: 1px solid #ff9966 !important;
+    font-weight: 700 !important;
+}
+body.theme-coal .tag.new {
+    background: rgba(100, 220, 140, 0.35) !important;
+    color: #c8f5d8 !important;
+    border: 1px solid #5fd48a !important;
+    font-weight: 700 !important;
+}
+/* ===== Вугільна + Золото: яскравіші картки та теги ===== */
+
+body.theme-coal-gold .card {
+    border: 1px solid rgba(252, 211, 77, 0.45) !important;
+}
+body.theme-coal-gold .card-type {
+    color: #c4c4cc !important;
+}
+
+body.theme-coal-gold .card-tags .tag.recon {
+    background: rgba(65, 105, 225, 0.4) !important;
+    color: #b3c8ff !important;
+    border: 1px solid #5b82e8 !important;
+    font-weight: 700 !important;
+}
+body.theme-coal-gold .card-tags .tag.fpv {
+    background: rgba(180, 120, 220, 0.4) !important;
+    color: #e6c4ff !important;
+    border: 1px solid #b07ae0 !important;
+    font-weight: 700 !important;
+}
+body.theme-coal-gold .card-tags .tag.attack {
+    background: rgba(220, 60, 60, 0.4) !important;
+    color: #ffc4c4 !important;
+    border: 1px solid #ff6b6b !important;
+    font-weight: 700 !important;
+}
+body.theme-coal-gold .card-tags .tag.loiter {
+    background: rgba(220, 180, 50, 0.4) !important;
+    color: #ffe9a0 !important;
+    border: 1px solid #e6c040 !important;
+    font-weight: 700 !important;
+}
+body.theme-coal-gold .card-tags .tag.long {
+    background: rgba(50, 200, 120, 0.35) !important;
+    color: #b8f5d4 !important;
+    border: 1px solid #3fcf8a !important;
+    font-weight: 700 !important;
+}
+body.theme-coal-gold .card-tags .tag.new {
+    background: rgba(100, 220, 140, 0.35) !important;
+    color: #c8f5d8 !important;
+    border: 1px solid #5fd48a !important;
+    font-weight: 700 !important;
+}
+/* Перехоплювач: персиковий, щоб не зливався із золотом теми */
+body.theme-coal-gold .card-tags .tag.intercept,
+body.theme-coal-gold .card-tags .tag.interceptor {
+    background: rgba(255, 153, 102, 0.35) !important;
+    color: #ffd2b8 !important;
+    border: 1px solid #ff9966 !important;
+    font-weight: 700 !important;
+}
+/* ===== Сланцевий + Бірюзовий: яскравіші картки та теги ===== */
+
+body.theme-slate-turquoise .card {
+    border: 1px solid rgba(45, 212, 191, 0.45) !important;
+}
+body.theme-slate-turquoise .card-type {
+    color: #b4c2d4 !important;
+}
+
+body.theme-slate-turquoise .card-tags .tag.recon {
+    background: rgba(65, 105, 225, 0.4) !important;
+    color: #b3c8ff !important;
+    border: 1px solid #5b82e8 !important;
+    font-weight: 700 !important;
+}
+body.theme-slate-turquoise .card-tags .tag.fpv {
+    background: rgba(180, 120, 220, 0.4) !important;
+    color: #e6c4ff !important;
+    border: 1px solid #b07ae0 !important;
+    font-weight: 700 !important;
+}
+body.theme-slate-turquoise .card-tags .tag.attack {
+    background: rgba(220, 60, 60, 0.4) !important;
+    color: #ffc4c4 !important;
+    border: 1px solid #ff6b6b !important;
+    font-weight: 700 !important;
+}
+body.theme-slate-turquoise .card-tags .tag.loiter {
+    background: rgba(220, 180, 50, 0.4) !important;
+    color: #ffe9a0 !important;
+    border: 1px solid #e6c040 !important;
+    font-weight: 700 !important;
+}
+body.theme-slate-turquoise .card-tags .tag.long {
+    background: rgba(50, 200, 120, 0.35) !important;
+    color: #b8f5d4 !important;
+    border: 1px solid #3fcf8a !important;
+    font-weight: 700 !important;
+}
+body.theme-slate-turquoise .card-tags .tag.new {
+    background: rgba(100, 220, 140, 0.35) !important;
+    color: #c8f5d8 !important;
+    border: 1px solid #5fd48a !important;
+    font-weight: 700 !important;
+}
+/* Перехоплювач: персиковий, щоб не зливався з бірюзою теми */
+body.theme-slate-turquoise .card-tags .tag.intercept,
+body.theme-slate-turquoise .card-tags .tag.interceptor {
+    background: rgba(255, 153, 102, 0.35) !important;
+    color: #ffd2b8 !important;
+    border: 1px solid #ff9966 !important;
+    font-weight: 700 !important;
+}
+/* Синьо-жовта: тег "Розвідка" контрастний на синій картці */
+body.theme-silk-blue-yellow .card-tags .tag.recon {
+    background: rgba(175, 238, 238, 0.65) !important;
+    color: #191970 !important;
+    border: 1,5px solid #000000 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+body.theme-woodland .card-tags .tag.recon,
+body.theme-woodland .tag.recon {
+    background: rgba(140, 200, 120, 0.35) !important;
+    color: #d8f5c8 !important;
+    border: 1px solid #8fcf6a !important;
+    font-weight: 700 !important;
+}
+/* Вугільна: активний пункт у списку тем */
+body.theme-coal .theme-dropdown-menu button.active {
+    background: rgba(226, 232, 240, 0.15) !important;
+    color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    font-weight: 700 !important;
+}
+/* =========================================
+   СТИЛІ ДЛЯ ВІКНА ОНОВЛЕНЬ
+   ========================================= */
+
+/* 1. Затемнення навколо вікна */
+#updateModal {
+    background: rgba(0, 0, 0, 0.85) !important;
+}
+
+/* 2. Саме вікно (фон з теми) */
+.update-modal-content {
+    background: var(--bg-secondary, #0a1f4d) !important;
+    border: 1px solid var(--border-color) !important;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 3. Список змін (скролиться) */
+#updateContent {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-right: 5px;
+}
+
+/* 4. Блок з кнопками (завжди внизу) */
+.update-modal-buttons {
+    flex: 0 0 auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+}
+#map-panel-toggle {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: .75;
+}
+#map-panel-toggle { transition: transform .2s ease, opacity .2s ease; }
+#map-panel-toggle.docked {
+    transform: translateX(var(--dock-x, -40px)) !important;
+    opacity: .6 !important;
+    font-size: 0 !important;
+    padding: 0 3px 0 0 !important;
+    justify-content: flex-end !important;
+    border-radius: 0 10px 10px 0 !important;
+}
+#map-panel-toggle.docked::after { content: '▸'; font-size: 16px; line-height: 1; }
+.card img[id^="img-cache-"] { touch-action: pan-y; -webkit-user-drag: none; user-select: none; }
+.swipe-dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.swipe-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
+.swipe-dots i.on { background: #fff; }
+#main-nav > * {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+
 
 
 
 </style>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<script src="leaflet/leaflet.js"></script>
+<script src="leaflet/leaflet-rotate.js"></script>
 <base target="_self">
 </head>
 
@@ -4669,16 +5417,15 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
     <div class=view-toggle id=vt><button class="view-btn active" data-v=grid title=Плитка>▣</button><button class=view-btn data-v=list title=Список>☰</button><button class=view-btn data-v=icons title=Значки>◈</button><button class=view-btn data-v=images title=Картинки>⊞</button></div>
 </div>
 <div class=sort-toggle id=st>
-        <button class="sort-btn active" data-s=default>За замовч.</button>
+    <button class="sort-btn active" data-s=default>За замовч.</button>
     <button class=sort-btn data-s=az>А → Я</button>
     <button class=sort-btn data-s=za>Я → А</button>
-    
-    
+    <button class="sort-btn" data-s="new">Нові</button>
+
     <!-- 👇 КНОПКА "ОЧИСТИТИ" 👇 -->
     <button id="clearFavBtn" onclick="clearFavorites()" class="sort-btn" style="display:none; padding: 8px 12px;" title="Очистити обране">
     🗑️
-</button>
-    <!-- 👆 КІНЕЦЬ КНОПКИ 👆 -->
+    </button>
 </div><div class=count id=cnt>Завантаження...</div><div class=grid id=g></div><div class=compare-bar id=cb><div class=compare-info>Вибрано: <b id=cc>0</b> / 4</div><div class=compare-actions><button class=compare-clear onclick=clearCompare()>Очистити</button><button class=compare-btn id=cbtn onclick=showCompare() disabled>Порівняти</button></div></div><div class=footer id=footer>Довідник БПЛА · 2026 · Офлайн-версія · Developed by Scout</div></div>
 <!-- ======= КОНТЕЙНЕР ДЛЯ ЖУРНАЛУ ОНОВЛЕНЬ === -->
 <div id="changelog-container" style="display: none;">
@@ -4689,17 +5436,7 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
                 <h1 id="changelog-title" style="margin: 0; font-size: 20px; font-weight: 800; color: var(--text-primary);">Журнал оновлень</h1>
             </div>
             
-                        <!-- Кнопка-кошик (Емодзі з анімацією) -->
-            <button onclick="clearUpdateHistory()" 
-                    title="Очистити історію" 
-                    style="background: transparent; border: none; cursor: pointer; padding: 8px; font-size: 22px; display: flex; align-items: center; justify-content: center; transition: transform 0.1s ease;"
-                    onmousedown="this.style.transform='scale(0.85)'" 
-                    onmouseup="this.style.transform='scale(1)'" 
-                    onmouseleave="this.style.transform='scale(1)'"
-                    ontouchstart="this.style.transform='scale(0.85)'" 
-                    ontouchend="this.style.transform='scale(1)'">
-                🗑️
-            </button>
+                       
         </div>
         
         <div id="changelog-content" style="padding: 16px 0;">
@@ -4790,10 +5527,12 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
     <label data-uk="Тип боєприпасу" data-en="Munition Type">Тип боєприпасу</label>
     <select id="calc-munition">
         <option value="1.0" data-uk="Граната (RKG-3, Ф-1) — базова" data-en="Grenade (RKG-3, F-1) — base">Граната (RKG-3, Ф-1) — базова</option>
-        <option value="1.3" data-uk="Міна (82-мм) — середня" data-en="Mortar (82mm) — medium">Міна (82-мм) — середня</option>
-        <option value="1.8" data-uk="Скид (ВОГ-25, ПФМ-1) — легка" data-en="Drop (VOG-25, PFM-1) — light">Скид (ВОГ-25, ПФМ-1) — легка</option>
-        <option value="0.5" data-uk="Важка міна (ТМ-62) — важка" data-en="Heavy Mine (TM-62) — heavy">Важка міна (ТМ-62) — важка</option>
-        <option value="0.1" data-uk="Керована (FireFly) — коригована" data-en="Guided (FireFly) — corrected">Керована (FireFly) — коригована</option>
+<option value="1.3" data-uk="Міна (82-мм) — середня" data-en="Mortar (82mm) — medium">Міна (82-мм) — середня</option>
+<option value="1.8" data-uk="Скид (ВОГ-25) — легка" data-en="Drop (VOG-25) — light">Скид (ВОГ-25) — легка</option>
+<option value="2.0" data-uk="MOA-400 (ОФ/термобар) — середня" data-en="MOA-400 (HE-Frag/thermobar) — medium">MOA-400 (ОФ/термобар) — середня</option>
+<option value="2.1" data-uk="MOA-900 (ОФ/термобар) — важка" data-en="MOA-900 (HE-Frag/thermobar) — heavy">MOA-900 (ОФ/термобар) — важка</option>
+<option value="0.5" data-uk="Важка міна (ТМ-62) — важка" data-en="Heavy Mine (TM-62) — heavy">Важка міна (ТМ-62) — важка</option>
+<option value="0.1" data-uk="Керована (FireFly) — коригована" data-en="Guided (FireFly) — corrected">Керована (FireFly) — коригована</option>
     </select>
 </div>
 <!-- ⬆️ КІНЕЦЬ НОВОГО ПОЛЯ ⬆️ -->
@@ -4822,7 +5561,7 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
     <!-- Панель керування картою -->
     <div style="position: absolute; top: 16px; left: 16px; z-index: 1000; background: var(--bg-card); padding: 12px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px; max-width: 320px; width: calc(100% - 32px);">
         
-       <h3 style="margin: 0; margin-left: 55px; font-size: 16px; color: var(--text-primary);" data-uk="Карта радіусів дії" data-en="Action Radius Map">Карта радіусів дії</h3>
+         <h3 style="margin: 0; margin-left: 55px; font-size: 16px; color: var(--text-primary);" data-uk="Карта радіусів дії" data-en="Action Radius Map">Карта радіусів дії</h3>
         
         <!-- Поле пошуку -->
         <input type="text" id="map-drone-search" data-uk="🔍 Пошук БПЛА..." data-en="🔍 Search UAV..." placeholder="🔍 Пошук БПЛА..." style="padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font-size: 14px; width: 100%; box-sizing: border-box; outline: none;">
@@ -4853,12 +5592,7 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
             <div><b data-uk="Радіус:" data-en="Radius:">Радіус:</b> <span id="map-drone-radius">—</span></div>
             <div><b data-uk="Час польоту:" data-en="Flight time:">Час польоту:</b> <span id="map-drone-time">—</span></div>
         </div>
-
-        <!-- Кнопка "Назад" -->
-        <button onclick="switchView('knowledge')" data-uk="✕ Закрити карту" data-en="✕ Close map" style="padding: 10px; border-radius: 8px; border: none; background: var(--accent-bg); color: var(--accent-text); font-size: 14px; cursor: pointer; font-weight: 700; margin-top: 5px;">
-            ✕ Закрити карту
-        </button>
-    </div>
+            </div>
 
     <!-- Сам контейнер для карти -->
     <div id="leaflet-map" style="width: 100%; height: 100%;"></div>
@@ -4959,7 +5693,7 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
         <!-- БІОМЕТРІЯ -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-color);">
             <span style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;">
-                <span>🔐</span>
+                <span>🫆</span>
                 <span id=lbl-bio>Біометричний захист</span>
             </span>
             <label class=switch>
@@ -5029,7 +5763,7 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border-color);">
     <span style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;">
         <span>🖼️</span>
-        <span data-uk="Іконка додатку" data-en="App Icon">Іконка додатку</span>
+        <span data-uk="Іконки" data-en="App Icons">Іконки</span>
     </span>
 
     <!-- Кастомне випадаюче меню -->
@@ -5054,14 +5788,20 @@ body.theme-blue .app-icon-dropdown-menu > div:last-child {
 <!-- КНОПКА ЗАКРИТИ -->
 <button class="compare-btn" onclick="closeSettings()" id="btn-close" style="width:100%;">Закрити</button>
 
-<!-- 👇 ОСЬ ТУТ ВСТАВЛЯЄШ НОВЕ ВІКНО 👇 -->
+<!-- ========================================= -->
+<!-- 👇 ВІКНО ОНОВЛЕНЬ (ВИПРАВЛЕНЕ) 👇 -->
+<!-- ========================================= -->
 <div id="updateModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center; padding:20px;">
-    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:16px; width:100%; max-width:350px; padding:24px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-        <h3 id="updateTitle" style="margin-top:0; margin-bottom:12px; font-size:18px; color:var(--text-primary);">Оновлення</h3>
-        <div id="updateContent" style="color:var(--text-secondary); font-size:14px; margin-bottom:24px; text-align:left; line-height:1.5;">
+    <div class="update-modal-content" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:16px; width:100%; max-width:350px; padding:24px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.5); max-height:85vh; display:flex; flex-direction:column;">
+        <h3 id="updateTitle" style="margin-top:0; margin-bottom:12px; font-size:18px; color:var(--text-primary); flex:0 0 auto;">Оновлення</h3>
+        
+        <!-- Блок зі списком змін (він буде скролитися) -->
+        <div id="updateContent" style="color:var(--text-secondary); font-size:14px; margin-bottom:24px; text-align:left; line-height:1.5; flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y;">
             <!-- Тут буде список змін -->
         </div>
-        <div style="display:flex; gap:10px;">
+        
+        <!-- Блок з кнопками (завжди внизу) -->
+        <div class="update-modal-buttons" style="display:flex; gap:10px; flex:0 0 auto; padding-top:10px; border-top:1px solid var(--border-color);">
             <button id="updateCancelBtn" style="flex:1; padding:12px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-secondary); color:var(--text-primary); font-size:14px; font-weight:600; cursor:pointer;">Скасувати</button>
             <button id="updateConfirmBtn" style="flex:1; padding:12px; border-radius:10px; border:none; background:var(--accent-bg); color:var(--accent-text); font-size:14px; font-weight:700; cursor:pointer;">Оновити</button>
         </div>
@@ -5163,14 +5903,14 @@ function droneMatchesSearch(drone, query) {
 
 // TRANSLATION OBJECTS - moved from Script 4 to be available globally
 const UI_UK={title:"ДОВІДНИК БПЛА",searchPlaceholder:"Пошук за назвою...",found:"Знайдено: ",bpla:" БПЛА",tabs:{ua:"🇺🇦 Українські БПЛА",ru:"🇷🇺 Російські БПЛА",fav:"⭐ Обране"},filters:{all:"Всі",recon:"Розвідка",attack:"Ударний",loiter:"Барраж. БП",fpv:"FPV",long:"Дальній","nrk-ua":"🇺🇦 НРК","raketa-ua":"🇺🇦 Ракети","nrk-ru":"🇷🇺 НРК","raketa-ru":"🇷🇺 Ракети","bma-ua": "🇺🇦 БМА",
-        "bma-ru": "🇷🇺 БМА"},view:{grid:"Плитка",list:"Список",icons:"Значки",images:"Картинки"},sortLabel:"Сортування:",sort:{default:"За замовч.",az:"А → Я",za:"Я → А"},loading:"Завантаження...",selected:"Вибрано: ",clear:"Очистити",compare:"Порівняти",footer:"ДОВІДНИК БПЛА · 2026 · Офлайн-версія · Developed by Scout",settings:"Налаштування",advancedFilters: "Розширені фільтри",
+        "bma-ru": "🇷🇺 БМА"},view:{grid:"Плитка",list:"Список",icons:"Значки",images:"Картинки"},sortLabel:"Сортування:",sort:{default:"За замовч.",az:"А → Я",za:"Я → А",new:"Нові"},loading:"Завантаження...",selected:"Вибрано: ",clear:"Очистити",compare:"Порівняти",footer:"ДОВІДНИК БПЛА · 2026 · Офлайн-версія · Developed by Scout",settings:"Налаштування",advancedFilters: "Розширені фільтри",
 advYear: "📅 Рік випуску",
 advRange: "📏 Дальність",
 advSpeed: "⚡ Швидкість",
 advReset: "✕ Скинути всі",theme:"ТЕМА",language:"МОВА",bio:"Біометричний захист",bioText:"Якщо увімкнено, при кожному відкритті застосунку буде запитуватися відбиток пальця, Face ID або Windows Hello.",close:"Закрити",favoritesCount:"Обрані дрони:", clearFavorites:"Очистити",bioLock:"Застосунок заблоковано",bioLockText:"Для доступу до Довідника БПЛА розблокуйте пристрій за допомогою біометрії.",bioUnlock:"Розблокувати",back:"НАЗАД",compareTitle:"Порівняння БПЛА",specs:{range:"Дальність",payload:"Корисне навантаження",speed:"Швидкість",wingspan:"Розмах крила",year:"Рік",status:"Статус",time:"Час польоту",altitude: "Висота",clearance: "Кліренс"},features:"Особливості:",tags:{recon:"Розвідка",attack:"Ударний",loiter:"Барраж","intercept":"Перехоплювач",fpv:"FPV",long:"Дальній",new:"Новий","bma-ua": "БМА",
     "bma-ru": "БМА"}};
 const UI_EN={title:"UAV FIELD GUIDE",subtitle:"",searchPlaceholder:"Search by name...",found:"Found: ",bpla:" UAVs",tabs:{ua:"🇺🇦 Ukrainian UAVs",ru:"🇷🇺 Russian UAVs",fav:"⭐ Favorites"},filters:{all:"All",recon:"Recon",attack:"Attack",loiter:"Loiter",fpv:"FPV",long:"Long Range","nrk-ua":"🇺🇦 GRC","raketa-ua":"🇺🇦 Missiles","nrk-ru":"🇷🇺 GRC","raketa-ru":"🇷🇺 Missiles","bma-ua": "🇺🇦 UMV",
-        "bma-ru": "🇷🇺 UMV"},view:{grid:"Grid",list:"List",icons:"Icons",images:"Images"},sortLabel:"Sort:",sort:{default:"Default",az:"A → Z",za:"Z → A"},loading:"Loading...",selected:"Selected: ",clear:"Clear",favoritesCount:"Favorite UAVs:", clearFavorites:"Clear",compare:"Compare",footer:"UAV Field Guide · 2026 · Offline · Developed by Scout",settings:"Settings",advancedFilters: "Advanced filters",
+                "bma-ru": "🇷🇺 UMV"},view:{grid:"Grid",list:"List",icons:"Icons",images:"Images"},sortLabel:"Sort:",sort:{default:"Default",az:"A → Z",za:"Z → A",new:"Newest"},loading:"Loading...",selected:"Selected: ",clear:"Clear",favoritesCount:"Favorite UAVs:", clearFavorites:"Clear",compare:"Compare",footer:"UAV Field Guide · 2026 · Offline · Developed by Scout",settings:"Settings",advancedFilters: "Advanced filters",
 advYear: "📅 Release year",
 advRange: "📏 Range",
 advSpeed: "⚡ Speed",
@@ -7066,16 +7806,24 @@ function extractHeight(uav) {
     return "—";
 }
 
+const IMG_BASE = 'https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/';
+
+function toGithubImg(p) {
+    if (!p) return p;
+    if (/^(https?:|data:|blob:)/i.test(p)) return p;            // вже повна адреса
+    return IMG_BASE + p.replace(/^\.?\/?(www\/)?(images\/)?/, '');
+}
+
 function hydrateDerivedFields(data) {
     [...data.ua, ...data.ru].forEach(uav => {
         if (!uav.eng) uav.eng = extractEngine(uav);
         if (!uav.h)   uav.h   = extractHeight(uav);
+        uav.img  = toGithubImg(uav.img);                          // нове
+       uav.imgs = (uav.imgs || []).map(toGithubImg);             // нове
     });
     return data;
 }
 
-// Викликаємо ОДИН раз для всієї бази
-hydrateDerivedFields(D);
 
 // Викликаємо ОДИН раз для всієї бази
 hydrateDerivedFields(D);
@@ -7883,10 +8631,13 @@ if (srch) {
 }
 
 // Потім — звичайне сортування
+// Потім — звичайне сортування
 if (sort === "az") {
     A.sort((a, b) => (a[sortKey] || a.n).localeCompare(b[sortKey] || b.n, sortLang));
 } else if (sort === "za") {
     A.sort((a, b) => (b[sortKey] || b.n).localeCompare(a[sortKey] || a.n, sortLang));
+} else if (sort === "new") {
+    A.reverse();   // у файлі найновіші дрони в кінці, тож перевертаємо
 }
 
 // Оновлюємо текст "Знайдено: X БПЛА"
@@ -17606,7 +18357,7 @@ e && e.addEventListener("click", async function() {
                         transition: transform .2s !important;
                         box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
                     "> 
-                        <span>🔓</span> 
+                        <span>🫆</span> 
                         <span>${btnTxt}</span> 
                     </button> 
                 `;
@@ -18047,21 +18798,30 @@ function detectKind(drone) {
     return 'uav';
 }
 
+
+// Латинські літери, схожі на кириличні: для порівняння назв вважаємо їх однаковими
+const LOOKALIKE = {
+    a: '\u0430', b: '\u0432', c: '\u0441', e: '\u0435', h: '\u043d', i: '\u0456',
+    k: '\u043a', m: '\u043c', o: '\u043e', p: '\u0440', t: '\u0442', x: '\u0445', y: '\u0443'
+};
+
 // М'який пошук дрона за назвою (враховує перейменування)
-// М'який пошук дрона за назвою (враховує перейменування)
-function findByName(list, name) {
+function findByName(list, name, exactOnly) {
     const norm = s => String(s || '').toLowerCase()
-    .replace(/\s*\([^)]*\)\s*/g, ' ')
-    .trim()
-    .replace(/^[a-zа-яіїєґ]{1,4}-?\d+[a-z]?\s+(?=\S)/i, '');
+        .replace(/\s*\([^)]*\)\s*/g, ' ')
+        .trim()
+        .replace(/^[a-zа-яіїєґ]{1,4}-?\d+[a-z]?\s+(?=\S)/i, '')
+        .replace(/[abcehikmotxy]/g, ch => LOOKALIKE[ch]);
     const n = norm(name);
     if (!n) return undefined;
+   
 
     const all = (list || []).map(x => ({ x, a: norm(x.n), b: norm(x.nr) }));
 
     // 1. точний збіг
     let r = all.find(o => o.a === n || o.b === n);
     if (r) return r.x;
+ if (exactOnly) return undefined; 
 
     // 2. часткові збіги (враховують перейменування)
     r = all.find(o => [o.a, o.b].some(s => s && (
@@ -18087,6 +18847,35 @@ function getChangelogPrefix(name, isEn) {
     return country + ' ' + kinds[detectKind(drone)];
 }
 
+// Для журналу: спершу строгий збіг, потім збіг без урахування літер-двійників
+function findDroneForLog(name, id) {
+    const all = [...(D.ua || []), ...(D.ru || [])];
+    if (id) { const byId = all.find(d => d.id === id); if (byId) return byId; }   // спершу за id
+    return all.find(d => d.n === name || d.nr === name) || findByName(all, name, true);
+}
+
+// Підписи полів у журналі залежно від категорії дрона (як на картках).
+// Ключ: український підпис із history.json
+const FIELD_LABELS_BY_KIND = {
+    bma: {
+        'Час польоту':      { uk: 'Час у морі',        en: 'Time at sea' },
+        'Висота':           { uk: 'Висота над водою',  en: 'Height above water' },
+        'Розмах крил':      { uk: 'Ширина / осадка',   en: 'Beam / draft' },
+        'Довжина':          { uk: 'Довжина корпусу',   en: 'Hull length' },
+        'Навантаження':     { uk: 'Бойова частина',    en: 'Warhead' },
+        'Шасі/Розмах':      { uk: 'Ширина / осадка',   en: 'Beam / draft' },
+        'Довжина/Габарити': { uk: 'Довжина корпусу',   en: 'Hull length' }
+    },
+    nrk: {
+        'Дальність':        { uk: 'Запас ходу',         en: 'Operating range' },
+        'Навантаження':     { uk: 'Вантажопідйомність', en: 'Payload capacity' },
+        'Висота':           { uk: 'Кліренс',            en: 'Ground clearance' },
+        'Шасі/Розмах':      { uk: 'Тип шасі',           en: 'Chassis type' },
+        'Довжина/Габарити': { uk: 'Габарити (Д×Ш×В)',   en: 'Dimensions (L×W×H)' }
+    },
+    raketa: {},
+    uav: {}
+};
 
 window.renderChangelog = async function() {
     const container = document.getElementById('changelog-content');
@@ -18207,15 +18996,15 @@ history = history.filter(h => compareVersions(h.version || '0', installedVersion
 
                                    if (entry.added && entry.added.length > 0) {
     html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">📌 <b>${isEn ? 'ADDED:' : 'ДОДАНО:'}</b><br>`;
-    entry.added.forEach(name => {
+       entry.added.forEach((name, i) => {
         let displayName = name;
         // 👇 УНІВЕРСАЛЬНИЙ ПОШУК 👇
-        const allDrones = [...(D.ua || []), ...(D.ru || [])];
-        const drone = allDrones.find(d => d.n === name || d.nr === name);
-        if (drone) {
+        const drone = findDroneForLog(name, (entry.addedIds || [])[i]);
+               if (drone) {
             displayName = isEn ? (drone.nr || drone.n) : drone.n;
         }
-      const prefix = getChangelogPrefix(name, isEn);
+        displayName = displayName.toLocaleUpperCase(isEn ? 'en' : 'uk');
+       const prefix = getChangelogPrefix(name, isEn);
 html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">✓ ${displayName}${prefix ? ' <span style="color: var(--text-muted); font-size: 12px;">(' + prefix + ')</span>' : ''}</span><br>`;
     });
     html += `</li>`;
@@ -18226,21 +19015,27 @@ html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">�
     entry.removed.forEach(name => {
         let displayName = name;
         // 👇 УНІВЕРСАЛЬНИЙ ПОШУК 👇
-        const allDrones = [...(D.ua || []), ...(D.ru || [])];
-        const drone = allDrones.find(d => d.n === name || d.nr === name);
-        if (drone) {
-            displayName = isEn ? (drone.nr || drone.n) : drone.n;
+                      const drone = findDroneForLog(name);
+        if (drone && isEn) {
+            displayName = drone.nr || drone.n;
         }
+        displayName = displayName.toLocaleUpperCase(isEn ? 'en' : 'uk');
         html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">• ${displayName}</span><br>`;
     });
     html += `</li>`;
 }
 
-            if (entry.updated && entry.updated.length > 0) {
+                      if (entry.updated && entry.updated.length > 0) {
                 entry.updated.forEach(item => {
                     const rawFields = item.fields || [];
                     const uniqueFields = [];
                     const used = new Set();
+
+                    // дрон і його категорія → підписи полів як на картці
+                                        const allD = [...(D.ua || []), ...(D.ru || [])];
+                    const drone = findDroneForLog(item.name, item.id) || findByName(allD, item.name);
+                    const kind = drone ? detectKind(drone) : null;
+                    const byKind = (kind && FIELD_LABELS_BY_KIND[kind]) || {};
 
                     rawFields.forEach(f => {
                         const ukLabel = f.uk;
@@ -18252,20 +19047,15 @@ html += `<span style="display:inline-block; margin-left:10px; margin-top:2px;">�
                         }
                         if (used.has(ukLabel)) return;
                         used.add(ukLabel);
-                        uniqueFields.push(isEn ? enLabel : ukLabel);
+                        const m = byKind[ukLabel];
+                        uniqueFields.push(m ? (isEn ? m.en : m.uk) : (isEn ? enLabel : ukLabel));
                     });
 
-                                        if (uniqueFields.length > 0) {
-                        // 👇 УНІВЕРСАЛЬНИЙ ПОШУК ДЛЯ НАЗВИ ДРОНА 👇
-                        let displayDroneName = item.name;
-                        const allDrones = [...(D.ua || []), ...(D.ru || [])];
-                        const drone = allDrones.find(d => d.n === item.name || d.nr === item.name);
-                        if (drone) {
-                            displayDroneName = isEn ? (drone.nr || drone.n) : drone.n;
-                        }
-                        // 👆 КІНЕЦЬ ПОШУКУ 👆
+                    if (uniqueFields.length > 0) {
+                        let displayDroneName = drone ? (isEn ? (drone.nr || drone.n) : drone.n) : item.name;
+displayDroneName = displayDroneName.toLocaleUpperCase(isEn ? 'en' : 'uk');
 
-                        html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">🔄 <b>${displayDroneName}:</b><br>`;
+                        html += `<li style="font-size: 13px; padding: 4px 0; color: var(--text-secondary); line-height: 1.4;">🔄 <span style="font-weight: 400; font-size: 12px; text-transform: uppercase;">${displayDroneName}:</span><br>`;
                         uniqueFields.forEach(field => {
                             let displayField = field;
                             if (isEn) {
@@ -18350,24 +19140,24 @@ setTimeout(() => {
         if (typeof render === 'function') {
             render();
             console.log('✅ Застосунок успішно запущено');
-              prefetchNewImages(); 
-          
-            //setTimeout(checkForUpdatesSilently, 3000);
-            
-           
-            // Запускаємо фонове завантаження свіжих даних з GitHub
-           // if (typeof loadData === 'function') {
-              //  loadData();
-            //}
-            
-            
-        } else {
-            console.error('❌ Функція render не знайдена!');
-        }
-    } catch (e) {
-        console.error('❌ Помилка при запуску:', e);
-        console.error('Stack:', e.stack);
-    }
+             prefetchNewImages();
+setTimeout(prefetchNewImages, 5000);
+window.addEventListener('online', prefetchNewImages);
+
+//setTimeout(checkForUpdatesSilently, 3000);
+
+// Запускаємо фонове завантаження свіжих даних з GitHub
+// if (typeof loadData === 'function') {
+//  loadData();
+//}
+
+} else {
+    console.error('❌ Функція render не знайдена!');
+}
+} catch (e) {
+    console.error('❌ Помилка при запуску:', e);
+    console.error('Stack:', e.stack);
+}
 }, 100);
 // ==========================================================
 // ЩІЛЬНІСТЬ ІНТЕРФЕЙСУ
@@ -18753,6 +19543,7 @@ const ds = s.getAttribute('data-s');
 if(ds === 'default') s.textContent = u.sort.default;
 if(ds === 'az') s.textContent = u.sort.az;
 if(ds === 'za') s.textContent = u.sort.za;
+if(ds === 'new') s.textContent = u.sort.new;
 });
 // Loading
 const loading = document.querySelector('.loading span'); if(loading) loading.textContent = u.loading;
@@ -21098,13 +21889,214 @@ let measureLine = null;
 let currentRadiusCircle = null;
 let currentMarker = null; 
 
+// ===== КЕШ ПЛИТОК КАРТИ (IndexedDB) =====
+const TileCache = (() => {
+    const DB = 'bplaTileCache', STORE = 'tiles', MAX_TILES = 16000;
+    let dbp = null;
+    function open() {
+        if (dbp) return dbp;
+        dbp = new Promise((res, rej) => {
+            const r = indexedDB.open(DB, 1);
+            r.onupgradeneeded = () => {
+                const s = r.result.createObjectStore(STORE, { keyPath: 'url' });
+                s.createIndex('ts', 'ts');
+            };
+            r.onsuccess = () => res(r.result);
+            r.onerror = () => rej(r.error);
+        });
+        return dbp;
+    }
+    function get(url) {
+        return open().then(db => new Promise(res => {
+            const rq = db.transaction(STORE).objectStore(STORE).get(url);
+            rq.onsuccess = () => res(rq.result ? rq.result.blob : null);
+            rq.onerror = () => res(null);
+        })).catch(() => null);
+    }
+    function set(url, blob) {
+        open().then(db => {
+            db.transaction(STORE, 'readwrite').objectStore(STORE).put({ url, blob, ts: Date.now() });
+        }).catch(() => {});
+    }
+    function trim() { // видаляє найстаріші, якщо плиток більше за MAX_TILES
+        open().then(db => {
+            const store = db.transaction(STORE, 'readwrite').objectStore(STORE);
+            store.count().onsuccess = e => {
+                let extra = e.target.result - MAX_TILES;
+                if (extra <= 0) return;
+                store.index('ts').openCursor().onsuccess = ev => {
+                    const c = ev.target.result;
+                    if (c && extra-- > 0) { c.delete(); c.continue(); }
+                };
+            };
+        }).catch(() => {});
+    }
+    return { get, set, trim };
+})();
+
+const CachedTileLayer = L.TileLayer.extend({
+    // URL тайла для довільного (x, y, z) у тому самому форматі, що й для завантаження
+    _urlAt(x, y, z) {
+        const orig = this._getZoomForUrl;
+        this._getZoomForUrl = () => z;
+        try { return this.getTileUrl({ x, y, z }); }
+        finally { this._getZoomForUrl = orig; }
+    },
+
+    // якщо тайла немає, беремо батьківський з кешу (до 4 рівнів вище) і розтягуємо потрібну чверть
+    async _parentFallback(c) {
+        const S = this.getTileSize().x;
+        for (let dz = 1; dz <= 4; dz++) {
+            const pz = c.z - dz;
+            if (pz < 0) break;
+            const k = 1 << dz;
+            const px = Math.floor(c.x / k), py = Math.floor(c.y / k);
+            const blob = await TileCache.get(this._urlAt(px, py, pz));
+            if (!blob) continue;
+            try {
+                const bmp = await createImageBitmap(blob);
+                const sub = bmp.width / k;
+                const cv = document.createElement('canvas');
+                cv.width = cv.height = S;
+                const ctx = cv.getContext('2d');
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(bmp, (c.x - px * k) * sub, (c.y - py * k) * sub, sub, sub, 0, 0, S, S);
+                return cv.toDataURL('image/png');   // png зберігає прозорість шару підписів
+            } catch (e) { /* пробуємо вищий рівень */ }
+        }
+        return null;
+    },
+
+    createTile(coords, done) {
+        const tile = document.createElement('img');
+        tile.alt = '';
+        const url = this.getTileUrl(coords);
+
+        const show = (src, revoke) => {
+            tile.onload = () => { if (revoke) URL.revokeObjectURL(src); done(null, tile); };
+            tile.onerror = () => { if (revoke) URL.revokeObjectURL(src); done(new Error('tile'), tile); };
+            tile.src = src;
+        };
+
+        const fallback = async () => {
+            const up = await this._parentFallback(coords);
+            if (up) { show(up, false); return; }
+            if (navigator.onLine === false) { done(new Error('offline'), tile); return; }
+            show(url, false);   // запасний варіант без кешу (напр. CORS)
+        };
+
+        TileCache.get(url).then(cached => {
+            if (cached) { show(URL.createObjectURL(cached), true); return; }
+            fetch(url)
+                .then(r => r.ok ? r.blob() : Promise.reject())
+                .then(blob => {
+                    if (!(blob.size > 200 && blob.type.startsWith('image/'))) return Promise.reject();
+                    TileCache.set(url, blob);
+                    show(URL.createObjectURL(blob), true);
+                })
+                .catch(fallback);
+        });
+        return tile;
+    }
+});
+L.cachedTileLayer = (url, opts) => new CachedTileLayer(url, opts);
+TileCache.trim();
+
 function initMap() {
     const lg = localStorage.getItem('bpla_lang') || 'uk';
     const isEn = lg === 'en';
 
-    const map = L.map('leaflet-map', { zoomControl: false }).setView([48.3794, 31.1656], 6);
+    const map = L.map('leaflet-map', {
+    zoomControl: false,
+ boxZoom: false,          // вимкнути виділення прямокутника на Shift
+    rotate: true,            // увімкнути поворот карти
+    bearing: 0,              // початковий напрямок (0 = північ угорі)
+        touchRotate: false,       // було true, тепер керуємо самі
+    shiftKeyRotate: true,    // на ПК: Shift + перетягування мишею
+       rotateControl: { position: 'topright', closeOnZeroBearing: true }      // кнопка-компас (з'являється, коли карту повернуто; тап скидає на північ)
+}).setView([48.3794, 31.1656], 6);
     window.leafletMap = map;
-L.control.zoom({ position: 'topright' }).addTo(map);
+
+// плавний поворот на північ при натисканні на компас
+function rotateToNorth(ms) {
+    ms = ms || 300;
+    let from = ((map.getBearing() % 360) + 360) % 360;
+    if (from > 180) from -= 360;                 // найкоротший шлях повороту
+    if (Math.abs(from) < 0.5) { map.setBearing(0); return; }
+    const t0 = performance.now();
+    (function step(t) {
+        const k = Math.min(1, (t - t0) / ms);
+        const e = 1 - Math.pow(1 - k, 3);        // плавне гальмування в кінці
+        map.setBearing(from * (1 - e));
+        if (k < 1) requestAnimationFrame(step);
+    })(t0);
+}
+map.getContainer().addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.leaflet-control-rotate')) {
+        e.stopPropagation();
+        e.preventDefault();
+        rotateToNorth(300);
+    }
+}, true);
+
+// поворот двома пальцями з мертвою зоною і зниженою чутливістю
+(function twoFingerRotate() {
+    const el = map.getContainer();
+    const DEAD = 15;    // скільки градусів "ігноруємо" (піднімайте, якщо ще крутиться випадково)
+    const GAIN = 0.67;   // чутливість: 1 = як пальці, менше = повільніше
+    let a0 = null, b0 = 0, engaged = false, off = 0;
+
+    const angle = t => Math.atan2(t[1].clientY - t[0].clientY, t[1].clientX - t[0].clientX) * 180 / Math.PI;
+
+    el.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) { a0 = angle(e.touches); b0 = map.getBearing(); engaged = false; off = 0; }
+        else a0 = null;
+    }, { passive: true });
+
+    el.addEventListener('touchmove', e => {
+        if (a0 === null || e.touches.length !== 2) return;
+        let d = angle(e.touches) - a0;
+        d = ((d + 540) % 360) - 180;                    // нормалізація -180..180
+        if (!engaged) {
+            if (Math.abs(d) < DEAD) return;             // мертва зона: тільки зум
+            engaged = true; off = Math.sign(d) * DEAD;  // обертання починається плавно, без стрибка
+        }
+        map.setBearing(b0 + (d - off) * GAIN);
+    }, { passive: true });
+
+    el.addEventListener('touchend', e => { if (e.touches.length < 2) { a0 = null; engaged = false; } }, { passive: true });
+})();
+
+let layersHidden = false;
+try { layersHidden = localStorage.getItem('bpla_layers_hidden') === '1'; } catch (e) {}
+
+function updateZoomLabel() {
+    const d = document.getElementById('zoom-info');
+    if (d) d.textContent = 'Zoom ' + map.getZoom() + (layersHidden ? ' ▸' : '');
+}
+function applyLayersVisibility() {
+    const lc = map.getContainer().querySelector('.leaflet-control-layers');
+    if (lc) lc.style.display = layersHidden ? 'none' : '';
+    updateZoomLabel();
+}
+
+const zoomInfo = L.control({ position: 'topright' });
+zoomInfo.onAdd = () => {
+    const d = L.DomUtil.create('div');
+    d.id = 'zoom-info';
+    d.style.cssText = 'background:rgba(0,0,0,.65);color:#fff;padding:3px 8px;border-radius:6px;font:12px sans-serif;cursor:pointer;user-select:none;';
+    d.title = isEn ? 'Tap: show/hide map layers' : 'Тап: сховати/показати вибір карт';
+    d.textContent = 'Zoom ' + map.getZoom();
+    L.DomEvent.disableClickPropagation(d);
+    d.addEventListener('click', () => {
+        layersHidden = !layersHidden;
+        try { localStorage.setItem('bpla_layers_hidden', layersHidden ? '1' : '0'); } catch (e) {}
+        applyLayersVisibility();
+    });
+    return d;
+};
+zoomInfo.addTo(map);
+map.on('zoomend', updateZoomLabel);
 
 // Ховаємо панель при кліку на карту
 map.on('click', function() {
@@ -21113,40 +22105,77 @@ map.on('click', function() {
        // --- ВИЗНАЧЕННЯ ШАРІВ КАРТИ ---
     
     // 1. Супутникові знімки (без підписів)
-const satelliteImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+const satelliteImagery = L.cachedTileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
     maxZoom: 19,
+ maxNativeZoom: 18,
 });
 
 // 2. Шар з підписами (назви міст, кордонів) — накладається поверх знімків
-const satelliteLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+const satelliteLabels =L.cachedTileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 19,
+ maxNativeZoom: 18,
 });
 
 // 3. Об'єднуємо їх в один шар для контролера
 const satelliteLayer = L.layerGroup([satelliteImagery, satelliteLabels]);
 
     // 2. Топографічний шар (Esri)
-    const topoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+    const topoLayer = L.cachedTileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
         maxZoom: 19,
+ maxNativeZoom: 18,
     });
+
+// Esri World Street Map (вулична)
+const streetLayer = L.cachedTileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    maxZoom: 19,
+    maxNativeZoom: 18
+});
 
     // 3. Темний шар (CartoDB Dark Matter)
    // 1. Темна підкладка без підписів (CartoDB)
-const darkImagery = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_4xyy_1_d8de9c74e87a4424ffa23712', {
+const darkImagery = L.cachedTileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key=cb1_4xyy_1_d8de9c74e87a4424ffa23712', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd',
-    maxZoom: 20
+        subdomains: 'abcd',
+    maxZoom: 20,
+    maxNativeZoom: 19
 });
 
 // 2. Шар з підписами (Esri)
-const darkLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+const darkLabels = L.cachedTileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 19,
+maxNativeZoom: 18,
+});
+// Рельєф з горизонталями
+const reliefLayer = L.cachedTileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+       attribution: '&copy; OpenStreetMap, SRTM | &copy; OpenTopoMap', subdomains: 'abc', maxZoom: 19, maxNativeZoom: 17
+});
+// NatGeo
+const natgeoLayer = L.cachedTileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; National Geographic, Esri, DeLorme, NAVTEQ, UNEP-WCMC, USGS, NASA, ESA, METI, NRCAN, GEBCO, NOAA, iPC',
+    maxZoom: 19, maxNativeZoom: 12
+});
+// Voyager
+const voyagerLayer = L.cachedTileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_4xyy_1_d8de9c74e87a4424ffa23712', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd', maxZoom: 20, maxNativeZoom: 19
 });
 
 // 3. Об'єднуємо їх в групу
 const darkLayer = L.layerGroup([darkImagery, darkLabels]);
+
+// Фон, що видно без інтернету (під плитками)
+map.createPane('offlineBase');
+map.getPane('offlineBase').style.zIndex = 150;
+if (window.GEO_COUNTRIES) {
+    L.geoJSON(window.GEO_COUNTRIES, {
+        pane: 'offlineBase',
+        interactive: false,
+        style: { color: '#7b8794', weight: 1, fillColor: '#1f2933', fillOpacity: 1 }
+    }).addTo(map);
+}
 
     // Додаємо топографічний шар за замовчуванням (як було раніше)
     topoLayer.addTo(map);
@@ -21158,16 +22187,268 @@ const darkLayer = L.layerGroup([darkImagery, darkLabels]);
         ? {
             "🛰️ Satellite": satelliteLayer,
             "🗺️ Topographic": topoLayer,
-            "🌑 Dark": darkLayer
+           "🏙️ Street (Esri)": streetLayer,
+            "🌑 Dark": darkLayer,
+             "⛰️ Relief": reliefLayer,
+            "🧭 NatGeo": natgeoLayer,
+           "🗺️ Voyager": voyagerLayer
         }
         : {
-            "🛰️ Супутник": satelliteLayer,
-            "🗺️ Топографічна": topoLayer,
-            "🌑 Темна": darkLayer
-        };
+    "🛰️ Супутник": satelliteLayer,
+    "🗺️ Топографічна": topoLayer,
+    "🏙️ Вулична (Esri)": streetLayer,
+    "🌑 Темна": darkLayer,
+    "⛰️ Рельєф": reliefLayer,
+    "🧭 NatGeo": natgeoLayer,
+    "🗺️ Voyager": voyagerLayer
+};
 
     // Додаємо контролер на карту
     L.control.layers(layerNames, null, { position: 'topright' }).addTo(map);
+applyLayersVisibility();
+
+// ===== ЗБЕРЕГТИ ПОТОЧНИЙ ВИГЛЯД ОФЛАЙН =====
+let activeBase = topoLayer; // який шар зараз обрано
+map.on('baselayerchange', e => { activeBase = e.layer; });
+
+function getTileLayers(l) {
+    if (l instanceof CachedTileLayer) return [l];
+    if (l && l.getLayers) return l.getLayers().flatMap(getTileLayers);
+    return [];
+}
+function tileUrlFor(layer, x, y, z) {
+    const o = layer.options;
+    const s = (o.subdomains && o.subdomains.length) ? o.subdomains[Math.abs(x + y) % o.subdomains.length] : '';
+    return L.Util.template(layer._url, { x, y, z, s, r: L.Browser.retina ? '@2x' : '' });
+}
+
+const OFFLINE_MAX_TILES_RUN = 8000; // ліміт плиток за один натиск
+let offlineState = null;
+
+function offlineConfirm(mb, zMin, zMax) {
+    return new Promise(resolve => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;';
+        wrap.innerHTML =
+            '<div style="width:100%;max-width:300px;background:var(--bg-card,#1f2937);color:var(--text-primary,#f1f5f9);' +
+            'border:1px solid var(--border-color,#475569);border-radius:16px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit;">' +
+                '<div style="font-size:16px;font-weight:700;margin-bottom:6px;">' + (isEn ? 'Save map offline' : 'Зберегти карту офлайн') + '</div>' +
+                '<div style="font-size:13px;opacity:.8;line-height:1.5;margin-bottom:14px;">' +
+                    (isEn ? 'Size' : 'Розмір') + ': ~' + mb + ' ' + (isEn ? 'MB' : 'МБ') + '<br>' +
+                    (isEn ? 'Zoom' : 'Зум') + ': ' + zMin + '–' + zMax +
+                '</div>' +
+                '<div style="display:flex;gap:8px;">' +
+                    '<button id="ofc-no" style="flex:1;height:40px;border-radius:10px;border:1px solid var(--border-color,#475569);background:transparent;color:inherit;font-size:14px;cursor:pointer;">' + (isEn ? 'Cancel' : 'Скасувати') + '</button>' +
+                    '<button id="ofc-yes" style="flex:1;height:40px;border-radius:10px;border:0;background:#f5c518;color:#000;font-size:14px;font-weight:700;cursor:pointer;">' + (isEn ? 'Download' : 'Завантажити') + '</button>' +
+                '</div>' +
+            '</div>';
+        const close = v => { wrap.remove(); resolve(v); };
+        wrap.addEventListener('click', e => { if (e.target === wrap) close(false); });   // тап повз вікно = скасувати
+        wrap.querySelector('#ofc-no').onclick = () => close(false);
+        wrap.querySelector('#ofc-yes').onclick = () => close(true);
+        document.body.appendChild(wrap);
+    });
+}
+
+async function saveViewOffline(depth, onProgress) {
+    const layers = getTileLayers(activeBase);
+    const b = map.getBounds().pad(0.2);   // запас по краях, щоб трохи посунути карту й не вийти за збережене
+    const z0 = Math.round(map.getZoom());
+    const zStart = Math.max(2, z0 - 2); // трохи менших масштабів теж зберігаємо
+    const jobs = [];
+    let usedMaxZ = z0;
+
+    for (let z = zStart; z <= z0 + depth; z++) {
+        const nw = map.project(b.getNorthWest(), z);
+        const se = map.project(b.getSouthEast(), z);
+        const n = Math.pow(2, z);
+        const x1 = Math.max(0, Math.floor(nw.x / 256)), x2 = Math.min(n - 1, Math.floor(se.x / 256));
+        const y1 = Math.max(0, Math.floor(nw.y / 256)), y2 = Math.min(n - 1, Math.floor(se.y / 256));
+        const level = [];
+        for (const layer of layers) {
+            if (z > (layer.options.maxNativeZoom || layer.options.maxZoom || 19)) continue;
+            for (let x = x1; x <= x2; x++)
+                for (let y = y1; y <= y2; y++)
+                    level.push(tileUrlFor(layer, x, y, z));
+        }
+        if (jobs.length + level.length > OFFLINE_MAX_TILES_RUN) break;
+        jobs.push(...level);
+        if (level.length) usedMaxZ = z;
+    }
+    if (!jobs.length) return { empty: true };
+
+    // підтвердження для великих завантажень, показує реальний максимальний зум
+              // реальний середній розмір тайла: беремо 20 випадкових зі списку
+    let sampleSum = 0, sampleN = 0;
+    const picks = Array.from({ length: Math.min(20, jobs.length) },
+        () => jobs[Math.floor(Math.random() * jobs.length)]);
+    await Promise.all(picks.map(async u => {
+        try {
+            const r = await fetch(u);
+            if (!r.ok) return;
+            const bl = await r.blob();
+            if (bl.size > 200) { sampleSum += bl.size; sampleN++; }
+        } catch (e) {}
+    }));
+    const avgTile = sampleN >= 5 ? sampleSum / sampleN : 25000;   // запасне значення, якщо вибірка не вдалась
+    let mb = jobs.length * avgTile / 1048576;
+    mb = mb > 20 ? Math.round(mb / 5) * 5 : Math.max(1, Math.round(mb));
+
+    if (jobs.length > 1500 && !(await offlineConfirm(mb, zStart, usedMaxZ))) {
+        return { done: 0, total: jobs.length, failed: 0, cancelled: true, minZ: zStart, maxZ: usedMaxZ };
+    }
+
+    let idx = 0, done = 0, failed = 0, bytes = 0;
+    const total = jobs.length;
+    async function worker() {
+        while (idx < total && !offlineState.cancel) {
+            const url = jobs[idx++];
+            try {
+                if (!(await TileCache.get(url))) {
+                    const r = await fetch(url);
+                    if (!r.ok) throw 0;
+                    const blob = await r.blob();
+                                     if (blob.size > 200 && blob.type.startsWith('image/')) { TileCache.set(url, blob); bytes += blob.size; }
+                    else failed++;
+                }
+            } catch (e) { failed++; }
+            done++;
+            onProgress(done, total);
+        }
+    }
+    await Promise.all(Array.from({ length: 12 }, worker));
+    TileCache.trim();
+       return { done, total, failed, bytes, cancelled: offlineState.cancel, minZ: zStart, maxZ: usedMaxZ };
+}
+
+const OFFL_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>';
+
+const offlineCtl = L.control({ position: 'topright' });
+offlineCtl.onAdd = () => {
+    const box = L.DomUtil.create('div');
+    box.style.cssText = 'display:flex;flex-direction:column;gap:3px;width:44px;position:relative;';
+   box.innerHTML =
+        '<div id="offl-handle" title="' + (isEn ? 'Drag / double-tap to hide' : 'Тягни / двічі тап — сховати') + '" ' +
+'style="width:44px;height:28px;display:flex;align-items:center;justify-content:center;background:#222;color:#fff;border:1px solid #555;border-radius:6px;font-size:18px;line-height:1;cursor:grab;touch-action:none;user-select:none;">⠿</div>' +
+              '<button id="offl-depth" type="button" data-value="3" title="' + (isEn ? 'Extra zoom levels' : 'Скільки рівнів ближче') + '" ' +
+        'style="width:44px;height:26px;background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:0;font-size:12px;text-align:center;cursor:pointer;">+3</button>'  +
+       '<button id="offl-btn" title="' + (isEn ? 'Save view offline' : 'Зберегти вигляд офлайн') + '" ' +
+'style="width:44px;height:34px;background:#f5c518;color:#000;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0;">' + OFFL_ICON + '</button>' +
+        '<div id="offl-msg" style="display:none;position:absolute;right:50px;top:0;white-space:nowrap;' +
+        'background:rgba(0,0,0,.8);color:#fff;font:11px sans-serif;padding:4px 7px;border-radius:6px;"></div>';
+    L.DomEvent.disableClickPropagation(box);
+    return box;
+};
+offlineCtl.addTo(map);
+
+const depthBtn = document.getElementById('offl-depth');
+Object.defineProperty(depthBtn, 'value', { get() { return this.dataset.value; } });   // щоб код, який читає .value, працював як раніше
+try {
+    const sd = localStorage.getItem('bpla_offl_depth');
+    if (sd) { depthBtn.dataset.value = sd; depthBtn.textContent = '+' + sd; }
+} catch (e) {}
+depthBtn.addEventListener('click', () => {
+    const cur = Number(depthBtn.dataset.value);
+    const next = cur >= 4 ? 2 : cur + 1;
+    depthBtn.dataset.value = next;
+    depthBtn.textContent = '+' + next;
+    try { localStorage.setItem('bpla_offl_depth', next); } catch (e) {}
+});
+
+// ----- перетягування панелі -----
+const offlBox = offlineCtl.getContainer();
+const offlHandle = document.getElementById('offl-handle');
+let offlPos = { x: 0, y: 0 };
+try { offlPos = JSON.parse(localStorage.getItem('bpla_offl_pos')) || offlPos; } catch (e) {}
+
+function offlClamp() {
+    const mr = map.getContainer().getBoundingClientRect();
+    offlPos.x = Math.min(10, Math.max(-(mr.width - 60), offlPos.x));
+    offlPos.y = Math.min(mr.height - 130, Math.max(-offlBox.offsetTop + 5, offlPos.y));
+}
+function offlApply() {
+    offlClamp();
+    offlBox.style.transform = 'translate(' + offlPos.x + 'px,' + offlPos.y + 'px)';
+}
+function offlSave() {
+    try { localStorage.setItem('bpla_offl_pos', JSON.stringify(offlPos)); } catch (e) {}
+}
+offlApply();
+
+let offlDrag = null;
+offlHandle.addEventListener('pointerdown', e => {
+    offlDrag = { sx: e.clientX, sy: e.clientY, ox: offlPos.x, oy: offlPos.y };
+    offlHandle.setPointerCapture(e.pointerId);
+    e.preventDefault();
+});
+offlHandle.addEventListener('pointermove', e => {
+    if (!offlDrag) return;
+    offlPos = { x: offlDrag.ox + e.clientX - offlDrag.sx, y: offlDrag.oy + e.clientY - offlDrag.sy };
+    offlApply();
+});
+// ----- згортання подвійним дотиком по ⠿ -----
+let offlCollapsed = false;
+try { offlCollapsed = localStorage.getItem('bpla_offl_collapsed') === '1'; } catch (e) {}
+
+function offlRenderCollapse() {
+    document.getElementById('offl-depth').style.display = offlCollapsed ? 'none' : '';
+    document.getElementById('offl-btn').style.display = offlCollapsed ? 'none' : '';
+    offlBox.style.opacity = offlCollapsed ? '.55' : '1';
+}
+function offlToggle() {
+    offlCollapsed = !offlCollapsed;
+    try { localStorage.setItem('bpla_offl_collapsed', offlCollapsed ? '1' : '0'); } catch (e) {}
+    offlRenderCollapse();
+}
+offlRenderCollapse();
+
+let offlLastTap = 0;
+const offlEnd = () => {
+    if (!offlDrag) return;
+    const moved = Math.abs(offlPos.x - offlDrag.ox) + Math.abs(offlPos.y - offlDrag.oy);
+    offlDrag = null;
+    if (moved < 6) {                      // це був тап, а не перетягування
+        const now = Date.now();
+        if (now - offlLastTap < 350) { offlLastTap = 0; offlToggle(); }
+        else offlLastTap = now;
+    } else {
+        offlSave();
+    }
+};
+offlHandle.addEventListener('pointerup', offlEnd);
+offlHandle.addEventListener('pointercancel', offlEnd);
+
+const offlBtn = document.getElementById('offl-btn');
+const offlMsg = document.getElementById('offl-msg');
+let offlTimer = null;
+function offlSay(text, ms) {
+    offlMsg.textContent = text;
+    offlMsg.style.display = 'block';
+    clearTimeout(offlTimer);
+    if (ms) offlTimer = setTimeout(() => { offlMsg.style.display = 'none'; }, ms);
+}
+
+offlBtn.addEventListener('click', async () => {
+    if (offlineState && offlineState.running) { offlineState.cancel = true; return; }
+    if (navigator.onLine === false) { offlSay(isEn ? 'No internet' : 'Немає інтернету', 3000); return; }
+    offlineState = { running: true, cancel: false };
+    const depth = parseInt(document.getElementById('offl-depth').value);
+    offlBtn.textContent = '…';
+    const res = await saveViewOffline(depth, (d, t) => {
+        offlBtn.textContent = Math.round(d * 100 / t) + '%';
+    });
+    offlineState.running = false;
+   offlBtn.innerHTML = OFFL_ICON;
+    if (res.empty) {
+        offlSay(isEn ? 'Area too large, zoom in' : 'Завелика ділянка, наблизьте', 4000);
+       } else if (res.cancelled && !res.done) {
+        // скасовано у вікні підтвердження, нічого не показуємо
+    } else {
+        const mbReal = res.bytes ? ' · ' + Math.round(res.bytes / 1048576) + (isEn ? ' MB' : ' МБ') : '';
+        offlSay((res.cancelled ? '⏹ ' : '✓ ') + res.done + '/' + res.total +
+            ' (z' + res.minZ + '–' + res.maxZ + ')' + mbReal + (res.failed ? ' ⚠' + res.failed : ''), 6000);
+    }
+});
 
     const select = document.getElementById('map-drone-select');
     const radiusSelect = document.getElementById('map-radius-select'); 
@@ -21192,18 +22473,22 @@ const darkLayer = L.layerGroup([darkImagery, darkLabels]);
         iconAnchor: [12, 12]
     });
 
+       let shownDrones = allDrones;   // що зараз показано (з урахуванням пошуку)
+
     function populateSelect(dronesToShow) {
+        shownDrones = dronesToShow;
+        const en = (localStorage.getItem('bpla_lang') || 'uk') === 'en';   // мова читається щоразу
         const currentValue = select.value;
-        const defaultText = isEn ? 'Select UAV...' : 'Оберіть БПЛА...';
+        const defaultText = en ? 'Select UAV...' : 'Оберіть БПЛА...';
         select.innerHTML = `<option value="">${defaultText}</option>`;
-        
+
         dronesToShow.forEach(d => {
             const option = document.createElement('option');
             option.value = d.id;
-            let displayName = isEn ? (d.nr ? d.nr.toUpperCase() : d.n) : d.n;
-            let displayType = isEn ? (d.tl_en || TL_EN[d.tl] || d.tl || '') : (d.tl || '');
+            let displayName = en ? (d.nr ? d.nr.toUpperCase() : d.n) : d.n;
+            let displayType = en ? (d.tl_en || TL_EN[d.tl] || d.tl || '') : (d.tl || '');
             const typePart = displayType ? ` (${displayType})` : '';
-            const displayRange = renderValue(d.r, isEn ? 'en' : 'uk');
+            const displayRange = renderValue(d.r, en ? 'en' : 'uk');
             option.textContent = `${displayName}${typePart} — ${displayRange}`;
             select.appendChild(option);
         });
@@ -21227,6 +22512,8 @@ const darkLayer = L.layerGroup([darkImagery, darkLabels]);
         );
         populateSelect(filtered);
     });
+
+    window.addEventListener('bpla-lang-changed', () => populateSelect(shownDrones));
 
     map.on('click', function(e) {
 hideMapPanelOnClick();
@@ -21429,39 +22716,56 @@ ranges.forEach((range) => {
         }
     });
 
-    map.on('click', function(e) {
+    let measurePopup = null;
+
+    function clearMeasure() {
+        if (measureLine) { map.removeLayer(measureLine); measureLine = null; }
+        measureMarkers.forEach(m => map.removeLayer(m));
+        measureMarkers = [];
+        measurePoints = [];
+        if (measurePopup) map.closePopup(measurePopup);
+    }
+
+    // оновлення лінії і відстані за поточним положенням двох маркерів
+    function updateMeasureLine() {
+        if (measureMarkers.length < 2) return;
+        const a = measureMarkers[0].getLatLng(), b = measureMarkers[1].getLatLng();
+        const km = a.distanceTo(b) / 1000;
+        if (measureLine) measureLine.setLatLngs([a, b]);
+        else measureLine = L.polyline([a, b], { color: '#3742fa', weight: 3, dashArray: '5, 10' }).addTo(map);
+        const mid = L.latLng((a.lat + b.lat) / 2, (a.lng + b.lng) / 2);
+        if (!measurePopup) measurePopup = L.popup({ autoPan: false });
+        measurePopup.setLatLng(mid).setContent('<b>' + km.toFixed(2) + ' ' + (isEn ? 'km' : 'км') + '</b>');
+        if (!map.hasLayer(measurePopup)) measurePopup.openOn(map);
+    }
+
+    // перетягуваний маркер точки вимірювання (зона дотику 36 px)
+    function makeMeasureMarker(latlng) {
+        const icon = L.divIcon({
+            className: '',
+            iconSize: [36, 36],
+            iconAnchor: [18, 18],
+            html: '<div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;">' +
+                  '<div style="width:20px;height:20px;border-radius:50%;background:rgba(55,66,250,.25);border:2px solid #3742fa;display:flex;align-items:center;justify-content:center;">' +
+                  '<div style="width:6px;height:6px;border-radius:50%;background:#3742fa;"></div></div></div>'
+        });
+        const m = L.marker(latlng, { icon: icon, draggable: true, bubblingMouseEvents: false, keyboard: false }).addTo(map);
+        m.on('drag dragend', updateMeasureLine);
+        return m;
+    }
+
+       map.on('click', function(e) {
         if (!isMeasuring) return;
-        measurePoints.push(e.latlng);
+        if (measureMarkers.length >= 2) clearMeasure();     // нове вимірювання: прибрати старе
 
-        const marker = L.circleMarker(e.latlng, { radius: 5, color: '#3742fa', fillColor: '#3742fa', fillOpacity: 1 }).addTo(map);
-        measureMarkers.push(marker);
+        measureMarkers.push(makeMeasureMarker(e.latlng));
 
-        if (measurePoints.length === 2) {
-            const distance = measurePoints[0].distanceTo(measurePoints[1]) / 1000;
-            if (measureLine) map.removeLayer(measureLine);
-            measureLine = L.polyline(measurePoints, { color: '#3742fa', weight: 3, dashArray: '5, 10' }).addTo(map);
-            
-            const midPoint = L.latLng(
-                (measurePoints[0].lat + measurePoints[1].lat) / 2,
-                (measurePoints[0].lng + measurePoints[1].lng) / 2
-            );
-            L.popup()
-                .setLatLng(midPoint)
-                .setContent(`<b>${distance.toFixed(2)} ${isEn ? 'km' : 'км'}</b>`)
-                .openOn(map);
-
+        if (measureMarkers.length === 2) {
+            updateMeasureLine();
             isMeasuring = false;
             measureBtn.style.background = 'var(--bg-secondary)';
             measureBtn.style.color = 'var(--text-primary)';
             measureBtn.textContent = isEn ? '📏 Measure distance' : '📏 Виміряти відстань';
-            measurePoints = [];
-        } else if (measurePoints.length > 2) {
-            measurePoints = [e.latlng];
-            if (measureLine) { map.removeLayer(measureLine); measureLine = null; }
-            measureMarkers.forEach(m => map.removeLayer(m));
-            measureMarkers = [];
-            const marker = L.circleMarker(e.latlng, { radius: 5, color: '#3742fa', fillColor: '#3742fa', fillOpacity: 1 }).addTo(map);
-            measureMarkers.push(marker);
         }
     });
 
@@ -21525,6 +22829,63 @@ function hideMapPanelOnClick() {
         toggleBtn.textContent = '☰';
     }
 }
+function setupMapPanelDock() {
+    const btn = document.getElementById('map-panel-toggle');
+    if (!btn) return;
+    const THRESH = 15;      // скільки пікселів треба смикнути вліво
+    const SLIVER = 24;      // ширина язичка, що лишається видимим
+    let startX = 0, startY = 0, tracking = false, swiped = false, docked = false;
+
+    btn.style.touchAction = 'none';
+    btn.style.userSelect = btn.style.webkitUserSelect = 'none';
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+
+
+    function dock() {
+        const cont = document.getElementById('map-container');
+        const left0 = cont ? cont.getBoundingClientRect().left : 0;
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty('--dock-x', (-(r.left - left0 + r.width - SLIVER)) + 'px');
+        docked = true;
+        btn.classList.add('docked');
+        if (typeof hideMapPanelOnClick === 'function') hideMapPanelOnClick();
+    }
+    function undock(openPanel) {
+        docked = false;
+        btn.classList.remove('docked');
+        if (openPanel && typeof toggleMapPanel === 'function') {
+            const panel = document.querySelector('#map-container > div:first-of-type');
+            if (panel && panel.classList.contains('panel-hidden')) toggleMapPanel();
+        }
+    }
+
+    btn.addEventListener('pointerdown', e => {
+        swiped = false;
+        if (docked) return;
+        startX = e.clientX; startY = e.clientY; tracking = true;
+        try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    btn.addEventListener('pointermove', e => {
+        if (!tracking || swiped) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (dx < -THRESH && Math.abs(dx) > Math.abs(dy)) { swiped = true; dock(); }
+    });
+    const end = () => { tracking = false; };
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+
+    // capture-фаза: перехоплюємо клік раніше за старий onclick
+    btn.addEventListener('click', e => {
+        if (swiped) { swiped = false; e.stopImmediatePropagation(); e.preventDefault(); return; }
+        if (docked) { e.stopImmediatePropagation(); e.preventDefault(); undock(true); }
+    }, true);
+}
+function initMapPanelClosed() {
+    setupMapPanelDock();
+    if (typeof hideMapPanelOnClick === 'function') hideMapPanelOnClick();   // меню карт при вході закрите
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMapPanelClosed);
+else initMapPanelClosed();
 
 // Глобальна змінна для збереження попередньої швидкості
 let savedSpeed = 15; 
@@ -21652,6 +23013,26 @@ window.calculateDrop = function() {
             dragFactorMove = 0.25; 
             hoverDrift = 6.0;
         }
+} else if (munitionFactor === 2.0) { // MOA-400 — комбінована (осколкова/термобарична), ~4,6 кг, корпус ~25 см, повна ~70 см
+      if (hasStabilizer) { 
+        baseDrift = 2.1; baseTime = 4.54; 
+        dragFactorMove = 0.10; 
+        hoverDrift = 2.2;
+    } else { 
+        baseDrift = 3.4; baseTime = 4.68; 
+        dragFactorMove = 0.20; 
+        hoverDrift = 3.2;
+    }
+} else if (munitionFactor === 2.1) { // MOA-900 — комбінована (осколкова/термобарична), ~9 кг, корпус ~35 см, повна ~80 см
+    if (hasStabilizer) { 
+        baseDrift = 1.5; baseTime = 4.51; 
+        dragFactorMove = 0.08; 
+        hoverDrift = 1.6;
+    } else { 
+        baseDrift = 3.0; baseTime = 4.74; 
+        dragFactorMove = 0.17; 
+        hoverDrift = 2.9;
+    }
     } else if (munitionFactor === 0.5) { // ТМ-62М
         if (hasStabilizer) { 
             baseDrift = 2.0; baseTime = 4.51; 
@@ -21822,9 +23203,9 @@ document.addEventListener('DOMContentLoaded', function() {
         console.warn("⚠️ Кнопка clearFavBtn не знайдена в DOM!");
     }
 });
-// ============================================================
+// ========================================================
 // ЗГОРТАННЯ НИЖНЬОЇ ПАНЕЛІ: СВАЙП ВЛІВО + ДОВГЕ НАТИСКАННЯ
-// ============================================================
+// ========================================================
 (function() {
     const nav = document.getElementById('main-nav');
     if (!nav) {
@@ -21864,70 +23245,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }, { passive: true });
 
-    // ---------- 2. ДОВГЕ НАТИСКАННЯ НА ШЕСТЕРНЮ ----------
+       // ---------- 2. ТАП ПО ШЕСТЕРНІ, КОЛИ ПАНЕЛЬ ЗГОРНУТА → РОЗГОРНУТИ ----------
     const gearBtn = nav.querySelector('.nav-btn:last-child');
-    let longPressTimer = null;
-    let isLongPress = false;
-
     if (gearBtn) {
-        // Початок натискання
-        const startPress = (e) => {
-            isLongPress = false;
-            longPressTimer = setTimeout(() => {
-                isLongPress = true;
-                // Якщо панель НЕ згорнута — згортаємо
-                if (!nav.classList.contains('collapsed')) {
-                    collapseNav();
-                }
-            }, 1500); // 1.5 секунди
-        };
-
-        // Кінець натискання
-        const endPress = (e) => {
-            if (longPressTimer) {
-                clearTimeout(longPressTimer);
-                longPressTimer = null;
-            }
-
-            // Якщо це був довгий натиск — не даємо спрацювати звичайному кліку
-            if (isLongPress) {
-                e.preventDefault();
-                e.stopPropagation();
-                isLongPress = false;
-                return;
-            }
-
-            // Якщо панель згорнута — короткий тап розгортає її
+        gearBtn.addEventListener('click', function(e) {
             if (nav.classList.contains('collapsed')) {
                 e.preventDefault();
-                e.stopPropagation();
+                e.stopImmediatePropagation();
                 expandNav();
             }
-        };
-
-        // Скасування (якщо палець зсунувся)
-        const cancelPress = () => {
-            if (longPressTimer) {
-                clearTimeout(longPressTimer);
-                longPressTimer = null;
-            }
-            isLongPress = false;
-        };
-
-        // Вішаємо обробники на шестерню
-        gearBtn.addEventListener('mousedown', startPress);
-        gearBtn.addEventListener('touchstart', startPress, { passive: true });
-        gearBtn.addEventListener('mouseup', endPress);
-        gearBtn.addEventListener('touchend', endPress);
-        gearBtn.addEventListener('touchcancel', cancelPress);
-        gearBtn.addEventListener('mouseleave', cancelPress);
-        // Блокуємо стандартний клік, якщо це довгий натиск
-        gearBtn.addEventListener('click', function(e) {
-            if (isLongPress) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-        });
+        }, true);
     }
 
     // ---------- 3. КЛІК НА ЗГОРНУТУ ПАНЕЛЬ ----------
@@ -21940,7 +23267,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // ---------- 4. ФУНКЦІЇ ----------
+       // ---------- 4. ФУНКЦІЇ ----------
     function collapseNav() {
         nav.classList.add('collapsed');
         console.log('🔽 Панель згорнута');
@@ -21950,10 +23277,30 @@ document.addEventListener('DOMContentLoaded', function() {
         nav.classList.remove('collapsed');
         console.log('🔼 Панель розгорнута');
     }
+
+    // ---------- 5. ПК: СВАЙП МИШЕЮ ВЛІВО ПО ПАНЕЛІ ----------
+    let mx = null, my = 0, mouseSwiped = 0;
+    nav.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button === 0) { mx = e.clientX; my = e.clientY; }
+    });
+    window.addEventListener('pointerup', e => {
+        if (mx === null || e.pointerType !== 'mouse') return;
+        const dx = e.clientX - mx, dy = e.clientY - my;
+        mx = null;
+        if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            mouseSwiped = Date.now();      // щоб відпускання кнопки не відкрило вкладку
+            collapseNav();
+        }
+    });
+    nav.addEventListener('click', e => {
+        if (Date.now() - mouseSwiped < 400) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
 })();
-// ============================================================
+
+
+// ========================================================
 // ВІДНОВЛЕННЯ ВТРАЧЕНИХ ФУНКЦІЙ
-// ==========================================================
+// ========================================================
 
 // 1. Функція для перемикання виглядів (Довідник / Пам'ятка / Калькулятор / Карта)
 // =================================================================
@@ -22532,5 +23879,758 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+// ===== Очистка кешу карт: утримуйте іконку карти 2 с =====
+function clearTileCache() {
+    return new Promise(resolve => {
+        const rq = indexedDB.open('bplaTileCache');
+        rq.onerror = () => resolve(0);
+        rq.onsuccess = () => {
+            const db = rq.result;
+            if (!db.objectStoreNames.contains('tiles')) { db.close(); resolve(0); return; }
+            const tx = db.transaction('tiles', 'readwrite');
+            const st = tx.objectStore('tiles');
+            let n = 0;
+            st.count().onsuccess = e => { n = e.target.result; st.clear(); };
+            tx.oncomplete = () => { db.close(); resolve(n); };
+            tx.onerror = () => { db.close(); resolve(0); };
+        };
+    });
+}
+
+function countTileCache() {
+    return new Promise(resolve => {
+        const rq = indexedDB.open('bplaTileCache');
+        rq.onerror = () => resolve(0);
+        rq.onsuccess = () => {
+            const db = rq.result;
+            if (!db.objectStoreNames.contains('tiles')) { db.close(); resolve(0); return; }
+            const tx = db.transaction('tiles', 'readonly');
+            let n = 0;
+            tx.objectStore('tiles').count().onsuccess = e => { n = e.target.result; };
+            tx.oncomplete = () => { db.close(); resolve(n); };
+            tx.onerror = () => { db.close(); resolve(0); };
+        };
+    });
+}
+
+const isEnNow = () => (localStorage.getItem('bpla_lang') || 'uk') === 'en';
+
+function mapCacheDialog() {
+    const en = isEnNow();
+
+    // короткий тост (такий самий, як для скріншотів)
+    function toast(text) {
+        const t = document.createElement('div');
+        t.textContent = text;
+        t.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:6000;background:rgba(0,0,0,.85);color:#fff;font:600 15px sans-serif;padding:10px 18px;border-radius:12px;transition:opacity .3s;max-width:90vw;text-align:center;';
+        document.body.appendChild(t);
+        setTimeout(() => { t.style.opacity = '0'; }, 1700);
+        setTimeout(() => t.remove(), 2000);
+    }
+    const doneMsg = n => (en ? 'Map cache cleared (' + n + ' tiles)' : 'Кеш карти очищено (' + n + ' тайлів)');
+
+    (async function () {
+        // скільки тайлів зараз у кеші (null — якщо підрахунок недоступний)
+        let count = null;
+        if (typeof countTileCache === 'function') {
+            try { count = await countTileCache(); } catch (e) {}
+        }
+
+        // кеш порожній: не питаємо, одразу повідомлення
+        if (count === 0) { toast(doneMsg(0)); return; }
+
+        const extra = (count !== null) ? ' (' + count + (en ? ' tiles' : ' тайлів') + ')' : '';
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;';
+        wrap.innerHTML =
+            '<div style="width:100%;max-width:300px;background:var(--bg-card,#1f2937);color:var(--text-primary,#f1f5f9);border:1px solid var(--border-color,#475569);border-radius:16px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit;">' +
+                '<div style="font-size:16px;font-weight:700;margin-bottom:6px;">' + (en ? 'Clear map cache?' : 'Очистити кеш карти?') + '</div>' +
+                '<div style="font-size:13px;opacity:.8;line-height:1.5;margin-bottom:14px;">' + (en ? 'All saved offline map areas will be removed' : 'Усі збережені офлайн-ділянки карти буде видалено') + extra + '.</div>' +
+                '<div style="display:flex;gap:8px;">' +
+                    '<button id="mcd-no" style="flex:1;height:40px;border-radius:10px;border:1px solid var(--border-color,#475569);background:transparent;color:inherit;font-size:14px;cursor:pointer;">' + (en ? 'Cancel' : 'Скасувати') + '</button>' +
+                    '<button id="mcd-yes" style="flex:1;height:40px;border-radius:10px;border:0;background:#e5484d;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">' + (en ? 'Clear' : 'Очистити') + '</button>' +
+                '</div>' +
+            '</div>';
+        const close = () => wrap.remove();
+        wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+        wrap.querySelector('#mcd-no').onclick = close;
+        wrap.querySelector('#mcd-yes').onclick = async () => {
+            close();
+            const n = await clearTileCache();
+            toast(doneMsg(n));
+        };
+        document.body.appendChild(wrap);
+    })();
+}
+
+(function initMapCacheLongPress() {
+    // шукаємо іконку карти в нижній панелі
+        const btn = document.getElementById('nav-map');
+    if (!btn) { console.warn('Іконку карти не знайдено для довгого натискання'); return; }
+    let timer = null, fired = false, sx = 0, sy = 0;
+    btn.addEventListener('touchstart', e => {
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, {passive: true});
+    btn.addEventListener('touchmove', e => {
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) {
+            clearTimeout(timer);
+            timer = null;
+        }
+    }, {passive: true});
+    btn.addEventListener('pointerdown', e => {
+        fired = false; sx = e.clientX; sy = e.clientY;
+               timer = setTimeout(() => { fired = true; if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(30); mapCacheDialog(); }, 1500);
+    });
+      const cancel = () => clearTimeout(timer);
+    btn.addEventListener('pointerup', cancel);
+    btn.addEventListener('pointercancel', () => { /* ігноруємо: Android скасовує жест при довгому натисканні */ });
+    btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cancel(); });
+    btn.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    btn.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);   // довге натискання не відкриває вкладку
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+})();
+
+// ===== Блокування скріншотів: утримуйте іконку ЛОГ 1,5 с =====
+(function initScreenshotLock() {
+               const cap = window.Capacitor;
+    const SS = cap ? (cap.registerPlugin ? cap.registerPlugin('ScreenSecure') : (cap.Plugins && cap.Plugins.ScreenSecure) || null) : null;
+    let blocked = localStorage.getItem('bpla_block_screens') !== '0';
+
+    function apply(showErr) {
+        if (!SS) {
+            if (showErr) toast('⚠ cap:' + !!cap + ' reg:' + !!(cap && cap.registerPlugin) + ' plat:' + (cap && cap.getPlatform ? cap.getPlatform() : '?') + ' plugins:' + (cap && cap.Plugins ? Object.keys(cap.Plugins).join(',') : '-'), 50);
+            return;
+        }
+        try {
+            const p = SS.set({ enabled: blocked });
+            if (p && p.catch) p.catch(err => { if (showErr) toast('⚠ ' + ((err && err.message) || err), 50); });
+        } catch (e) { if (showErr) toast('⚠ ' + e.message, 50); }
+    }
+    apply(false);   // відновлюємо збережений стан при запуску
+
+       function toast(text, offset) {
+        const t = document.createElement('div');
+        t.textContent = text;
+        t.style.cssText = 'position:fixed;top:' + (70 + (offset || 0)) + 'px;left:50%;transform:translateX(-50%);z-index:6000;background:rgba(0,0,0,.85);color:#fff;font:600 15px sans-serif;padding:10px 18px;border-radius:12px;transition:opacity .3s;max-width:90vw;text-align:center;';
+        document.body.appendChild(t);
+        setTimeout(() => { t.style.opacity = '0'; }, 1700);
+        setTimeout(() => t.remove(), 2000);
+    }
+
+           const btn = document.querySelector('#main-nav > :last-child');   // остання іконка справа (шестерня)
+    if (!btn) { console.warn('Шестерню не знайдено'); return; }
+
+    let timer = null, fired = false, sx = 0, sy = 0;
+
+    // скасування затискання, якщо палець зсунувся (свайп)
+    btn.addEventListener('touchstart', e => {
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, {passive: true});
+    btn.addEventListener('touchmove', e => {
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) {
+            clearTimeout(timer);
+            timer = null;
+        }
+    }, {passive: true});
+
+    btn.addEventListener('pointerdown', e => {
+  
+        fired = false; sx = e.clientX; sy = e.clientY;
+        timer = setTimeout(() => {
+            fired = true;
+            blocked = !blocked;
+            localStorage.setItem('bpla_block_screens', blocked ? '1' : '0');
+            apply(true);
+            if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(30);
+                       const en = isEnNow();
+           toast(blocked ? (en ? 'Screenshots ❌' : 'Скріншоти ❌') : (en ? 'Screenshots ✅' : 'Скріншоти ✅'));
+        }, 1500);
+    });
+       const cancel = () => clearTimeout(timer);
+    btn.addEventListener('pointerup', cancel);
+    btn.addEventListener('pointercancel', () => { /* ігноруємо: Android скасовує жест при довгому натисканні */ });
+    btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cancel(); });
+    btn.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    btn.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+})();
+
+// сповіщаємо застосунок, коли змінюється мова (запис bpla_lang)
+(function () {
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+        orig.apply(this, arguments);
+        if (k === 'bpla_lang') window.dispatchEvent(new Event('bpla-lang-changed'));
+    };
+})();
+
+/* ===================== © ІНФО / ІНСТРУКЦІЯ ===================== */
+(function initInfoButton() {
+    const isEn = () => (localStorage.getItem('bpla_lang') || 'uk') === 'en';
+
+    // Розділи інструкції. Щоб додати скріншот: img: 'guide/map.jpg' (шлях відносно index.html)
+      const GUIDE = [
+        { icon: '🧭',
+          uk: { t: 'Нижня панель', items: [
+            '📖 <b>Шпаргалка</b> — коротка довідка.',
+            '📚 <b>База</b> — головне меню зі списком БПЛА, НРК, ракет і БМА.',
+            '🧮 <b>Калькулятор</b> — розрахунок скидів різних боєприпасів.',
+            '🗺️ <b>Карта</b> — карта з радіусами запуску БПЛА.',
+                        '📜 <b>Журнал (лог)</b> — історія змін у додатку: додавання, видалення та редагування файлів. <b>Затисніть на 1.5 с</b> — очищення історії.',
+                      '⚙️ <b>Налаштування</b> — параметри додатка та оновлення бази. <b>Затисніть на 1.5 с</b> — вмикає/вимикає блокування скріншотів.' ] },
+          en: { t: 'Bottom bar', items: [
+            '📖 <b>Cheat sheet</b> — quick reference.',
+            '📚 <b>Database</b> — main menu with the list of UAVs, UGVs, missiles and armored vehicles.',
+            '🧮 <b>Calculator</b> — drop calculations for various munitions.',
+            '🗺️ <b>Map</b> — map with UAV launch radii.',
+                      '📜 <b>Log</b> — history of app changes: files added, removed and edited. <b>Hold for 1.5 s</b> to clear the history.',
+                      '⚙️ <b>Settings</b> — app options and database updates. <b>Hold for 1.5 s</b> to turn screenshot blocking on/off.' ] } },
+        { icon: '🖼️',
+          uk: { t: 'Головне меню і картка', items: [
+            'У списку фото можна <b>гортати свайпом</b>.',
+            'У відкритій картці фото можна <b>розгорнути на весь екран</b>, <b>збільшити</b> та <b>порівняти</b> з іншим БПЛА.' ] },
+          en: { t: 'Main menu and card', items: [
+            'Photos in the list can be <b>swiped</b>.',
+            'In an open card the photo can be <b>expanded to full screen</b>, <b>zoomed</b> and <b>compared</b> with another UAV.' ] } },
+        { icon: '🗺️',
+          uk: { t: 'Карта', items: [
+            '<b>⠿ Ручка панелі</b> — потягніть, щоб перемістити панель збереження карти. <b>Подвійний тап</b> по ній ховає панель.',
+            '<b>+2 / +3 / +4</b> — натисніть, щоб змінити: на скільки рівнів зуму глибше за поточний зберігати карту офлайн. Більше число — більше деталей і більший розмір.',
+            '<b>⬇ Жовта кнопка</b> — зберігає видиму ділянку карти для роботи без інтернету. Перед завантаженням показує приблизний розмір.',
+            '<b>Натиск на зум</b> відкриває/закриває меню карт.',
+            '<b>Свайп вліво</b> по меню карт ховає його наполовину.',
+            'На карті ставиться <b>хрестик «точка зльоту»</b> БПЛА з колом радіуса дії.',
+            '<b>Затисніть значок карти на 1.5 с</b> — очищення кешу карт.' ] },
+          en: { t: 'Map', items: [
+            '<b>⠿ Panel handle</b> — drag it to move the map-saving panel. <b>Double tap</b> on it hides the panel.',
+            '<b>+2 / +3 / +4</b> — tap to change: how many zoom levels deeper than the current one to save offline. Higher means more detail and a larger size.',
+            '<b>⬇ Yellow button</b> — saves the visible map area for use without internet. Shows the estimated size before downloading.',
+            '<b>Tapping the zoom control</b> opens/closes the map menu.',
+            '<b>Swipe left</b> on the map menu hides it halfway.',
+            'A <b>cross "launch point"</b> with a circle showing the UAV range can be placed on the map.',
+            '<b>Hold the map icon for 1.5 s</b> — clears the map cache.' ] } },
+        { icon: '⚙️',
+          uk: { t: 'Налаштування', items: [
+                       '<b>Свайп вліво</b> по налаштуваннях — шестерня згортається вліво.',
+            '<b>®</b> — перезавантаження фото (перевірка нових).',
+            '<b>Іконки в налаштуваннях</b> — зміна ярлика додатка на робочому столі телефона.',
+            'Коли приходять оновлення, кнопка «Оновити» <b>світиться жовтим</b>.',
+          'Три іконки під оновленням — <b>щільність інтерфейсу</b>: компактний, звичайний або просторий вигляд головного меню (розмір карток, відступи та шрифтів).',
+            '<b>Підказки при пошуку</b> — випадаючий список БПЛА, НРК, ракет і БМА в рядку пошуку.' ] },
+          en: { t: 'Settings', items: [
+                     '<b>Swipe left</b> on settings — the gear collapses to the left.',
+            '<b>®</b> — reload photos (check for new ones).',
+            '<b>Icons in settings</b> — change the app shortcut icon on the phone home screen.',
+            'When an update is available, the "Update" button <b>glows yellow</b>.',
+            'The three icons under the update button set the <b>interface density</b>: compact, normal or comfortable layout of the main menu (card size, spacing and fonts).',
+            '<b>Search suggestions</b> — a dropdown of UAVs, UGVs, missiles and armored vehicles in the search box.' ] } }
+    ];
+
+    // ---- стилі ----
+    const st = document.createElement('style');
+       st.textContent = `
+    #info-ok-ov{position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:20px}
+    .info-card{background:var(--bg-card,#1b2a44);color:var(--text-primary,#fff);border:1px solid var(--border-color,#445);border-radius:14px;padding:26px 18px 20px;max-width:260px;width:100%;text-align:center;font-size:14px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+    .info-card b{font-size:14px}
+    .info-card .info-hint{font-size:10px;color:var(--text-muted,#99a);margin-top:8px}
+    .info-btn{margin-top:16px;padding:8px 30px;border:none;border-radius:9px;background:var(--accent,#f5c542);color:#000;font-weight:800;font-size:14px;cursor:pointer}
+       .info-row{position:relative;padding:10px 0}
+    .info-row::after{content:'';position:absolute;left:12%;right:12%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--g1,#ffd84d),var(--g2,#ff8c1a),transparent);opacity:.7}
+    .gt{background:linear-gradient(135deg,var(--g1,#ffd84d),var(--g2,#ff8c1a));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+    #info-guide-ov{position:fixed;inset:0;z-index:6000;display:flex;flex-direction:column;background:var(--bg-primary,#0f1b2d);color:var(--text-primary,#fff)}
+       #info-guide-ov .ig-head{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;padding:max(12px,env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid rgba(255,190,50,.35);font-weight:800}
+    #info-guide-ov .ig-title{text-align:center;font-size:16px;letter-spacing:1px;background:linear-gradient(135deg,var(--g1,#ffd84d),var(--g2,#ff8c1a));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    #info-guide-ov .ig-close{width:36px;height:36px;padding:0;border:none;border-radius:50%;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+    #info-guide-ov .ig-close:hover,#info-guide-ov .ig-close:active{background:rgba(229,72,77,.18)}
+    #info-guide-ov .ig-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 40px}
+  #info-guide-ov .ig-sec{background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:14px;margin-bottom:12px}
+           #info-guide-ov h3{margin:0 0 10px;font-size:15px;text-align:center}
+    #info-guide-ov .gh{background:linear-gradient(135deg,var(--g1,#ffd84d),var(--g2,#ff8c1a));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    #info-guide-ov ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:inherit;opacity:.92}
+    #info-guide-ov li{margin:4px 0}
+    #info-guide-ov img{max-width:100%;border-radius:8px;margin-top:8px}`;
+    document.head.appendChild(st);
+
+    const closeEl = id => { const e = document.getElementById(id); if (e) e.remove(); };
+    // повертає суцільний (непрозорий) колір поточної теми
+        // читає колір теми; пропускає майже прозорі значення (alpha < minA)
+    function themeRgb(vars, minA) {
+        if (minA === undefined) minA = 0.5;
+        const cs = getComputedStyle(document.documentElement);
+        for (const v of vars) {
+            const val = cs.getPropertyValue(v).trim();
+            let m = val.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?/);
+            if (m) {
+                let a = m[4] === undefined ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+                if (a >= minA) return [Math.round(m[1]), Math.round(m[2]), Math.round(m[3])];
+                continue;
+            }
+            m = val.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+            if (m) {
+                let h = m[1];
+                if (h.length === 3) h = h.split('').map(c => c + c).join('');
+                const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+                if (a >= minA) return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+            }
+        }
+        return null;
+    }
+    const rgbStr = c => 'rgb(' + c.join(',') + ')';
+    const isLight = c => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 150;
+
+    // непрозорий фон + контрастний текст
+    function applyTheme(el, vars) {
+        const c = themeRgb(vars) || [20, 35, 63];
+        el.style.background = rgbStr(c);
+        el.style.color = isLight(c) ? '#0f172a' : '#f1f5f9';
+    }
+
+    // красивий фон меню, видимий на будь-якій темі
+       // красивий фон меню з золотою градієнтною рамкою, видимий на будь-якій темі
+    function niceBox(el, full) {
+        const tc = (getComputedStyle(document.body).color.match(/[\d.]+/g) || [241, 245, 249]).map(Number);
+        const dark = (0.299 * tc[0] + 0.587 * tc[1] + 0.114 * tc[2]) > 140;   // світлий текст → темна тема
+        const g1 = dark ? '#ffd84d' : '#e08a00';
+        const g2 = dark ? '#ff8c1a' : '#b45309';
+        const inner = dark
+            ? 'linear-gradient(160deg,#1f2e4a 0%,#0d1526 100%)'
+            : 'linear-gradient(160deg,#ffffff 0%,#e6edf7 100%)';
+        el.style.color = dark ? '#f1f5f9' : '#0f172a';
+        el.style.textShadow = 'none';
+        el.style.setProperty('--g1', g1);
+        el.style.setProperty('--g2', g2);
+        if (full) {
+            el.style.background = inner;
+        } else {
+            el.style.border = '2px solid transparent';
+            el.style.background = inner + ' padding-box, linear-gradient(135deg,' + g1 + ',' + g2 + ') border-box';
+            el.style.boxShadow = '0 14px 44px rgba(0,0,0,.55), 0 0 24px rgba(255,150,30,.22)';
+        }
+    }
+
+    // фон «як у теми»: градієнт сторінки + шар кольору картки теми
+    function themedBox(el, withGlass) {
+        const bs = getComputedStyle(document.body);
+        const m = bs.backgroundColor.match(/rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+(?:[,\s/]+([\d.]+))?/);
+        const transparent = !m || (m[1] !== undefined && parseFloat(m[1]) < 0.5);
+        el.style.backgroundColor = transparent ? '#0f1b2d' : bs.backgroundColor;
+        if (bs.backgroundImage && bs.backgroundImage !== 'none') {
+            el.style.backgroundImage = bs.backgroundImage;
+            el.style.backgroundAttachment = 'fixed';
+        }
+        if (withGlass) {
+            const glass = document.createElement('div');
+            glass.style.cssText = 'position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--bg-card);pointer-events:none;';
+            el.style.position = 'relative';
+            el.style.isolation = 'isolate';
+            el.insertBefore(glass, el.firstChild);
+        }
+    }
+
+    // ---- просте натискання: віконце по центру ----
+    function openOk() {
+        closeEl('info-ok-ov');
+        const ov = document.createElement('div');
+        ov.id = 'info-ok-ov';
+                           const appTitle = isEn() ? 'UAV GUIDE' : 'ДОВІДНИК БПЛА';
+        const glory = isEn() ? 'GLORY TO UKRAINE' : 'СЛАВА УКРАЇНІ';
+        const rights = isEn() ? 'All rights reserved' : 'Всі права захищені';
+        ov.innerHTML = `<div class="info-card">
+            <div class="info-row"><b><span class="gt">${appTitle}</span></b></div>
+            <div class="info-row"><b><span class="gt">Developed by SCOUT</span></b></div>
+            <div class="info-row"><span class="gt">${rights}</span><sup style="font-size:9px;line-height:0;margin-left:2px">©️</sup></div>
+            <div class="info-row"><span class="gt">2026 – 2027</span></div>
+            <div class="info-row"><b><span class="gt">${glory}</span></b> <span>🇺🇦</span></div>
+<div style="font-size:10px;opacity:.5;margin-top:8px;">ID: ${localStorage.getItem('bpla_device_id') || '—'}</div>
+            <button class="info-btn">OK</button></div>`;
+        ov.addEventListener('click', e => { if (e.target === ov || e.target.classList.contains('info-btn')) ov.remove(); });
+        const card = ov.querySelector('.info-card');
+                             niceBox(card);
+        card.style.backdropFilter = card.style.webkitBackdropFilter = 'none';
+        const okBtn = ov.querySelector('.info-btn');
+        const ac = themeRgb(['--accent'], 0) || [245, 197, 66];
+        okBtn.style.background = rgbStr(ac);
+        okBtn.style.color = isLight(ac) ? '#000' : '#fff';
+        document.body.appendChild(ov);
+    }
+
+    // ---- затискання 1.5 с: інструкція на весь екран ----
+    function openGuide() {
+        closeEl('info-guide-ov');
+        const en = isEn();
+        const ov = document.createElement('div');
+        ov.id = 'info-guide-ov';
+                               niceBox(ov, true);
+        ov.style.pointerEvents = 'none';            // щоб відпускання пальця не закрило вікно
+        setTimeout(() => { ov.style.pointerEvents = ''; }, 600);
+                     let h = `<div class="ig-head"><span></span><span class="ig-title"> ${en ? 'USER GUIDE' : 'ІНСТРУКЦІЯ'}</span><button class="ig-close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ig-body">`;
+        GUIDE.forEach(s => {
+            const d = en ? s.en : s.uk;
+          h += `<div class="ig-sec"><h3><span>${s.icon}</span> <span class="gh">${d.t}</span></h3><ul>${d.items.map(i => '<li>' + i + '</li>').join('')}</ul>`
+              + (s.img ? `<img src="${s.img}" loading="lazy" alt="">` : '') + `</div>`;
+        });
+        h += `<div style="text-align:center;margin-top:18px;font-size:12px;color:var(--text-muted,#99a)">Developed by SCOUT 2026 – 2027<br>СЛАВА УКРАЇНІ 🇺🇦</div></div>`;
+        ov.innerHTML = h;
+        ov.querySelector('.ig-close').addEventListener('click', () => ov.remove());
+        document.body.appendChild(ov);
+    }
+
+       // ---- створюємо кнопку © за зразком ® ----
+    function findReg() {
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) {
+            const p = n.parentElement;
+            if (!p || p.closest('script, style, #info-guide-ov, #info-ok-ov, #info-btn')) continue;
+            if (n.textContent.includes('®')) return n;
+        }
+        return null;
+    }
+
+    function attach(btn) {
+
+        btn.style.userSelect = btn.style.webkitUserSelect = 'none';
+        btn.style.webkitTouchCallout = 'none';
+        btn.style.touchAction = 'manipulation';
+        btn.addEventListener('contextmenu', e => e.preventDefault());
+        btn.addEventListener('selectstart', e => e.preventDefault());
+        btn.querySelectorAll('*').forEach(el => { el.style.pointerEvents = 'none'; el.style.userSelect = 'none'; });
+
+        let timer = null, fired = false, sx = 0, sy = 0;
+        const cancel = () => clearTimeout(timer);
+        btn.addEventListener('pointerdown', e => {
+            fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
+            timer = setTimeout(() => {
+                fired = true;
+                if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(30);
+                openGuide();
+            }, 1500);
+        });
+        btn.addEventListener('pointerup', cancel);
+        btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cancel(); });
+        btn.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+        btn.addEventListener('click', e => {
+            e.preventDefault(); e.stopPropagation();
+            if (fired) { fired = false; return; }
+            openOk();
+        });
+    }
+
+    function place() {
+        if (document.getElementById('info-btn')) return true;
+        const tn = findReg();
+        if (!tn) return false;
+        const host = tn.parentElement.closest('button') || tn.parentElement;
+        let btn;
+        if (host.textContent.trim() === '®') {
+            btn = host.cloneNode(true);                 // копія ® з тим самим виглядом
+            btn.removeAttribute('onclick');
+           
+        } else {                                        // ® всередині більшого тексту → окрема кнопка
+            btn = document.createElement('button');
+            btn.textContent = '©';
+            btn.style.cssText = 'background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 6px;';
+        }
+               btn.id = 'info-btn';
+        btn.title = '©️';
+         const hcs0 = getComputedStyle(host);
+        const native = !!(window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform());
+        let BASE;
+        btn.style.display = 'inline-flex';
+        btn.style.alignItems = 'center';
+        btn.style.justifyContent = 'center';
+        if (native) {                      // на телефоні: те саме емодзі й та сама прозорість, що в ®
+            btn.innerHTML = '©\uFE0F';
+            btn.style.fontSize = hcs0.fontSize;
+            btn.style.lineHeight = hcs0.lineHeight;
+            btn.style.filter = hcs0.filter;
+            BASE = hcs0.opacity;
+        } else {                           // на ПК: білий кружок із літерою C
+            btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 20 20" style="display:block"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#000" stroke-width="1.5"></circle><text x="10" y="10" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="12" font-weight="550" fill="#000">C</text></svg>';
+            BASE = '0.15';
+        }
+        btn.style.opacity = BASE;
+        btn.style.transition = 'opacity .4s';
+               let flashT = null;
+        btn.addEventListener('pointerdown', () => {  // при натисканні підсвічується і знову темніє
+            btn.style.opacity = '1';
+            clearTimeout(flashT);
+            flashT = setTimeout(() => { btn.style.opacity = BASE; }, 2000);
+        });
+        const hcs = getComputedStyle(host);
+        const tip = () => isEn() ? 'Info · hold for user guide' : 'Інфо · затисніть для інструкції';
+        btn.title = tip();
+        if (window.matchMedia('(hover:hover)').matches) {      // лише на ПК (на телефоні наведення немає)
+            btn.addEventListener('mouseenter', () => { btn.title = tip(); clearTimeout(flashT); btn.style.opacity = '1'; });
+            btn.addEventListener('mouseleave', () => { btn.style.opacity = BASE; });
+        }
+                if (hcs.position === 'absolute') {          // ® стоїть абсолютно → © робимо дзеркально справа
+            btn.style.position = 'absolute';
+            btn.style.right = hcs.left;
+            btn.style.left = 'auto';
+            btn.style.padding = '0';
+            btn.style.zIndex = hcs.zIndex;
+            btn.style.top = hcs.top;
+            host.after(btn);
+            const ra = host.getBoundingClientRect(), rb = btn.getBoundingClientRect();
+            if (ra.height && rb.height) {           // центруємо © по вертикалі точно за ®
+                btn.style.top = (parseFloat(hcs.top) + (ra.top + ra.height / 2) - (rb.top + rb.height / 2)) + 'px';
+            }
+        } else {
+            host.after(btn);
+        }
+        attach(btn);
+        return true;
+    }
+
+    if (!place()) {   // якщо ® з'являється пізніше (малюється скриптом) — чекаємо
+        const mo = new MutationObserver(() => { if (place()) mo.disconnect(); });
+        mo.observe(document.body, { childList: true, subtree: true });
+        setTimeout(() => {
+            mo.disconnect();
+            if (!document.getElementById('info-btn')) console.warn('© інфо: не знайшов ®');
+        }, 15000);
+    }
+})();
+
+// ===== Карта: без системного меню «Копіювати» / виділення при довгому натисканні =====
+(function mapNoSelect() {
+    const st = document.createElement('style');
+    st.textContent =
+        '#map-container, #map-container *:not(input):not(textarea) {' +
+        '  -webkit-user-select:none; user-select:none;' +
+        '  -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }' +
+        '#map-container button { touch-action:manipulation; }';
+    document.head.appendChild(st);
+
+    const mc = document.getElementById('map-container');
+    if (mc) mc.addEventListener('contextmenu', e => {
+        if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) e.preventDefault();
+    });
+})();
+
+// ===== Очищення журналу: утримуйте іконку ЛОГ 1,5 с =====
+function historyClearDialog() {
+    const en = isEnNow();
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;';
+    wrap.innerHTML =
+        '<div style="width:100%;max-width:300px;background:var(--bg-card,#1f2937);color:var(--text-primary,#f1f5f9);border:1px solid var(--border-color,#475569);border-radius:16px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit;">' +
+            '<div style="font-size:16px;font-weight:700;margin-bottom:6px;">' + (en ? 'Clear update history?' : 'Очистити історію оновлень?') + '</div>' +
+            '<div style="font-size:13px;opacity:.8;line-height:1.5;margin-bottom:14px;">' + (en ? 'The change log will be cleared. New updates will appear again.' : 'Журнал змін буде очищено. Нові оновлення з’являтимуться знову.') + '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+                '<button id="hcd-no" style="flex:1;height:40px;border-radius:10px;border:1px solid var(--border-color,#475569);background:transparent;color:inherit;font-size:14px;cursor:pointer;">' + (en ? 'Cancel' : 'Скасувати') + '</button>' +
+                '<button id="hcd-yes" style="flex:1;height:40px;border-radius:10px;border:0;background:#e5484d;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">' + (en ? 'Clear' : 'Очистити') + '</button>' +
+            '</div>' +
+        '</div>';
+    const close = () => wrap.remove();
+    wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+    wrap.querySelector('#hcd-no').onclick = close;
+    wrap.querySelector('#hcd-yes').onclick = () => {
+        localStorage.removeItem('bpla_update_history');
+        localStorage.removeItem('bpla_update_history_cloud');
+        localStorage.removeItem('bpla_update_history_cloud_time');
+        localStorage.setItem('bpla_history_cleared', 'true');
+        close();
+        if (typeof renderChangelog === 'function') renderChangelog();
+    };
+    document.body.appendChild(wrap);
+}
+
+(function initHistoryClearLongPress() {
+    const btn = document.getElementById('nav-changelog');
+    if (!btn) { console.warn('Іконку ЛОГ не знайдено для очищення історії'); return; }
+    let timer = null, fired = false, sx = 0, sy = 0;
+    btn.addEventListener('touchstart', e => {
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, {passive: true});
+    btn.addEventListener('touchmove', e => {
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) {
+            clearTimeout(timer);
+            timer = null;
+        }
+    }, {passive: true});
+    btn.addEventListener('pointerdown', e => {
+        fired = false; sx = e.clientX; sy = e.clientY;
+        timer = setTimeout(() => {
+            fired = true;
+            if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(30);
+            historyClearDialog();
+        }, 1500);
+    });
+    const cancel = () => clearTimeout(timer);
+    btn.addEventListener('pointerup', cancel);
+    btn.addEventListener('pointercancel', () => { /* ігноруємо: Android скасовує жест при довгому натисканні */ });
+    btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cancel(); });
+    btn.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    btn.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+})();
+
+// ===== СВАЙП ФОТО НА КАРТЦІ =====
+(function initCardSwipe() {
+    const state = new WeakMap();   // img -> { urls, idx }
+    let suppressUntil = 0;
+
+    function findDroneById(id) {
+        if (typeof D === 'undefined') return null;
+        for (const k in D) {
+            const arr = D[k];
+            if (Array.isArray(arr)) {
+                const f = arr.find(x => x && x.id === id);
+                if (f) return f;
+            }
+        }
+        return null;
+    }
+    function knownBad(u) {
+        try {
+            const bad = JSON.parse(localStorage.getItem('bpla_img_404') || '{}');
+            return bad[u] && (Date.now() - bad[u] < 864e5);
+        } catch (e) { return false; }
+    }
+    async function resolveSrc(url) {
+        if (/^https?:/.test(url) && typeof getCachedImageUrl === 'function') {
+            return await getCachedImageUrl(url);       // objectURL або null
+        }
+        return url;                                    // локальний шлях
+    }
+    function canLoad(src) {
+        return new Promise(res => {
+            if (!src) return res(false);
+            const t = new Image();
+            t.onload = () => res(true);
+            t.onerror = () => res(false);
+            t.src = src;
+        });
+    }
+    function getState(img) {
+        let st = state.get(img);
+        if (st) return st;
+        const drone = findDroneById(img.id.replace(/^img-cache-/, ''));
+        if (!drone || typeof getGalleryImages !== 'function') return null;
+        const urls = (getGalleryImages(drone) || []).filter(u => u && !knownBad(u));
+        if (urls.length < 2) return null;
+        st = { urls, idx: 0 };
+        state.set(img, st);
+        return st;
+    }
+    function renderDots(img, st) {
+        const parent = img.parentElement;
+        if (!parent) return;
+        if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+        let dots = parent.querySelector('.swipe-dots');
+        if (!dots) {
+            dots = document.createElement('div');
+            dots.className = 'swipe-dots';
+            parent.appendChild(dots);
+        }
+        dots.innerHTML = st.urls.map((_, i) => '<i' + (i === st.idx ? ' class="on"' : '') + '></i>').join('');
+    }
+    async function go(img, dir) {
+        const st = getState(img);
+        if (!st) return;
+        for (let step = 0; step < st.urls.length; step++) {
+            const next = (st.idx + dir + st.urls.length) % st.urls.length;
+            st.idx = next;
+            const src = await resolveSrc(st.urls[next]);
+            if (await canLoad(src)) {
+                img.style.opacity = '0.4';
+                img.src = src;
+                setTimeout(() => { img.style.opacity = '1'; }, 60);
+                renderDots(img, st);
+                return;
+            }
+            // фото не завантажилось (404) — прибираємо з переліку й пробуємо наступне
+            st.urls.splice(next, 1);
+            if (st.urls.length < 2) { renderDots(img, st); return; }
+            if (dir > 0) st.idx = next - 1;
+        }
+    }
+
+    let start = null;
+    document.addEventListener('pointerdown', e => {
+        const img = e.target.closest && e.target.closest('img[id^="img-cache-"]');
+        if (!img || !img.closest('.card') || img.closest('.card.demo-locked')) return;
+        start = { img, x: e.clientX, y: e.clientY, horizontal: false };
+    });
+    document.addEventListener('pointermove', e => {
+        if (!start) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) start.horizontal = true;
+    });
+    function finish(e) {
+        if (!start) return;
+        const dx = e.clientX - start.x;
+        const s = start;
+        start = null;
+        if (s.horizontal && Math.abs(dx) > 40) {
+            suppressUntil = Date.now() + 400;          // щоб свайп не відкрив картку
+            go(s.img, dx < 0 ? 1 : -1);
+        }
+    }
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', () => { start = null; });
+    document.addEventListener('click', e => {
+        if (Date.now() < suppressUntil) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+    document.addEventListener('dragstart', e => {
+        if (e.target.closest && e.target.closest('img[id^="img-cache-"]')) e.preventDefault();
+    });
+})();
+</script>
+<script>
+// ===== Контроль доступу (вимикач через GitHub) =====
+(async function accessGate() {
+    if (location.protocol === 'file:') return;                    // на ПК-тестуванні не блокуємо
+    const KEY = 'bpla_access', GRACE = 7 * 24 * 3600 * 1000;     // без перевірки можна 7 днів
+       let id = localStorage.getItem('bpla_device_id');
+         try {
+        const cap = window.Capacitor;
+        const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+        let info = null;
+        const P = cap && (cap.registerPlugin ? cap.registerPlugin('Device') : (cap.Plugins && cap.Plugins.Device));
+        if (native && P) {
+            info = await P.getId();
+            const hw = info && (info.identifier || info.uuid);
+            if (hw) { id = hw; localStorage.setItem('bpla_device_id', id); }
+        }
+           } catch (e) { /* лишається випадковий ID нижче */ }
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem('bpla_device_id', id); }
+
+    const isBlocked = s =>
+        (s.locked && !(s.allowed_ids || []).includes(id)) || (s.blocked_ids || []).includes(id);
+
+       const lock = msg => {
+        if (document.getElementById('access-lock')) return;
+        const d = document.createElement('div');
+        d.id = 'access-lock';
+        d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font:600 18px sans-serif;';
+        const m = document.createElement('div');
+        m.textContent = msg || 'Доступ закрито';
+        const i = document.createElement('div');
+        i.textContent = 'ID: ' + id;
+        i.style.cssText = 'margin-top:24px;font:12px monospace;opacity:.6;user-select:text;-webkit-user-select:text;word-break:break-all;';
+        d.appendChild(m);
+        d.appendChild(i);
+        (document.body || document.documentElement).appendChild(d);
+    };
+
+    try {
+        const r = await fetch('https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/status.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('status ' + r.status);
+        const s = await r.json();
+        localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), s }));
+        if (isBlocked(s)) lock(s.message);
+    } catch (e) {
+        const c = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (c && isBlocked(c.s)) lock(c.s.message);               // раніше вже заблокували
+        else if (!c || Date.now() - c.t > GRACE) lock('Потрібен інтернет для перевірки доступу');
+    }
+})();
 </script>
 </body></html>
