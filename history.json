@@ -1,6 +1,35 @@
 {
   "history": [
     {
+      "date": "2026-12-25T17:40:26.513Z",
+      "version": "2.06",
+      "added": [
+        "РОННІ-13-О",
+        "ШРАЙК СЕЛЕНА",
+        "РОННІ-15",
+        "СІМБА ДРОІД 12.7",
+        "СІМБА ДРОІД 40",
+        "ШУМЕР ДРОІД",
+        "ЧЕЛНОК"
+      ],
+      "addedIds": [
+        "ronni_13",
+        "shrike_selena",
+        "ronni_15",
+        "simba_127",
+        "simba_40",
+        "shumer",
+        "chelnok"
+      ],
+      "removed": [],
+      "removedIds": [],
+      "updated": [],
+      "versionChange": {
+        "from": "2.05",
+        "to": "2.06"
+      }
+    },
+    {
       "date": "2026-12-20T14:56:29.070Z",
       "version": "2.05",
       "added": [],
