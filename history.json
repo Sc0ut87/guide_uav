@@ -1,6 +1,23 @@
 {
   "history": [
     {
+      "date": "2026-12-28T11:40:49.056Z",
+      "version": "2.07",
+      "added": [
+        "НОКТЮРН NO-02"
+      ],
+      "addedIds": [
+        "nocturn"
+      ],
+      "removed": [],
+      "removedIds": [],
+      "updated": [],
+      "versionChange": {
+        "from": "2.06",
+        "to": "2.07"
+      }
+    },
+    {
       "date": "2026-12-25T17:40:26.513Z",
       "version": "2.06",
       "added": [
