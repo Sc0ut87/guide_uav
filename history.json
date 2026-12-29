@@ -1,6 +1,94 @@
 {
   "history": [
     {
+      "date": "2026-12-29T14:59:40.126Z",
+      "version": "2.08",
+      "added": [],
+      "addedIds": [],
+      "removed": [],
+      "removedIds": [],
+      "updated": [
+        {
+          "id": "geran5",
+          "name": "Герань-5 / (К5-К)",
+          "fields": [
+            {
+              "uk": "Назва (укр)",
+              "en": "Name (UK)"
+            },
+            {
+              "uk": "Назва (англ)",
+              "en": "Name (EN)"
+            },
+            {
+              "uk": "Дальність",
+              "en": "Range"
+            },
+            {
+              "uk": "Навантаження",
+              "en": "Payload"
+            },
+            {
+              "uk": "Маса",
+              "en": "Weight"
+            },
+            {
+              "uk": "Швидкість",
+              "en": "Speed"
+            },
+            {
+              "uk": "Розмах крила",
+              "en": "Wingspan"
+            },
+            {
+              "uk": "Довжина",
+              "en": "Length"
+            },
+            {
+              "uk": "Статус",
+              "en": "Status"
+            },
+            {
+              "uk": "Час польоту",
+              "en": "Flight time"
+            },
+            {
+              "uk": "Модифікації",
+              "en": "Modifications"
+            },
+            {
+              "uk": "Опис",
+              "en": "Description"
+            },
+            {
+              "uk": "Характеристики",
+              "en": "Features"
+            },
+            {
+              "uk": "Тип (опис EN)",
+              "en": "Type (description EN)"
+            },
+            {
+              "uk": "Висота",
+              "en": "Altitude"
+            },
+            {
+              "uk": "Двигун",
+              "en": "Engine"
+            },
+            {
+              "uk": "Країна",
+              "en": "Country"
+            }
+          ]
+        }
+      ],
+      "versionChange": {
+        "from": "2.07",
+        "to": "2.08"
+      }
+    },
+    {
       "date": "2026-12-28T11:40:49.056Z",
       "version": "2.07",
       "added": [
