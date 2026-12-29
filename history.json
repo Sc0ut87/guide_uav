@@ -1,6 +1,25 @@
 {
   "history": [
     {
+      "date": "2026-12-29T23:19:16.848Z",
+      "version": "2.10",
+      "added": [
+        "ЗАЛА Z-61 «КОЩЄЙ»",
+        "ЗАЛА GX-3 (УРП-3)"
+      ],
+      "addedIds": [
+        "zala_z61",
+        "zala_gx3"
+      ],
+      "removed": [],
+      "removedIds": [],
+      "updated": [],
+      "versionChange": {
+        "from": "2.09",
+        "to": "2.10"
+      }
+    },
+    {
       "date": "2026-12-29T20:58:52.837Z",
       "version": "2.09",
       "added": [
