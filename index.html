@@ -5382,12 +5382,12 @@ body.theme-coal .theme-dropdown-menu button.active {
     </div>
 <div class="filters filters-special" id="fc-special">
     <button class="filter ua-only" data-f="nrk-ua">🇺🇦 НРК</button>
-    <button class="filter ua-only" data-f="raketa-ua">🇺🇦 Ракети</button>
+    <button class="filter ua-only" data-f="raketa-ua">🇺🇦 Ракети/Бомби</button>
     <!-- 👇 НОВА КНОПКА ДЛЯ УКРАЇНИ 👇 -->
     <button class="filter ua-only" data-f="bma-ua">🇺🇦 БМА</button>
 
     <button class="filter ru-only hidden" data-f="nrk-ru">🇷🇺 НРК</button>
-    <button class="filter ru-only hidden" data-f="raketa-ru">🇷🇺 Ракети</button>
+    <button class="filter ru-only hidden" data-f="raketa-ru">🇷🇺 Ракети/Бомби</button>
         <button class="filter ru-only hidden" data-f="bma-ru">🇷🇺 БМА</button>
 </div>
 <div style="position: relative; width: 100%; margin-bottom: 12px;">
@@ -5902,14 +5902,14 @@ function droneMatchesSearch(drone, query) {
 }
 
 // TRANSLATION OBJECTS - moved from Script 4 to be available globally
-const UI_UK={title:"ДОВІДНИК БПЛА",searchPlaceholder:"Пошук за назвою...",found:"Знайдено: ",bpla:" БПЛА",tabs:{ua:"🇺🇦 Українські БПЛА",ru:"🇷🇺 Російські БПЛА",fav:"⭐ Обране"},filters:{all:"Всі",recon:"Розвідка",attack:"Ударний",loiter:"Барраж. БП",fpv:"FPV",long:"Дальній","nrk-ua":"🇺🇦 НРК","raketa-ua":"🇺🇦 Ракети","nrk-ru":"🇷🇺 НРК","raketa-ru":"🇷🇺 Ракети","bma-ua": "🇺🇦 БМА",
+const UI_UK={title:"ДОВІДНИК БПЛА",searchPlaceholder:"Пошук за назвою...",found:"Знайдено: ",bpla:" БПЛА",tabs:{ua:"🇺🇦 Українські БПЛА",ru:"🇷🇺 Російські БПЛА",fav:"⭐ Обране"},filters:{all:"Всі",recon:"Розвідка",attack:"Ударний",loiter:"Барраж. БП",fpv:"FPV",long:"Дальній","nrk-ua":"🇺🇦 НРК","raketa-ua":"🇺🇦 Ракети/Бомби","nrk-ru":"🇷🇺 НРК","raketa-ru":"🇷🇺 Ракети/Бомби","bma-ua": "🇺🇦 БМА",
         "bma-ru": "🇷🇺 БМА"},view:{grid:"Плитка",list:"Список",icons:"Значки",images:"Картинки"},sortLabel:"Сортування:",sort:{default:"За замовч.",az:"А → Я",za:"Я → А",new:"Нові"},loading:"Завантаження...",selected:"Вибрано: ",clear:"Очистити",compare:"Порівняти",footer:"ДОВІДНИК БПЛА · 2026 · Офлайн-версія · Developed by Scout",settings:"Налаштування",advancedFilters: "Розширені фільтри",
 advYear: "📅 Рік випуску",
 advRange: "📏 Дальність",
 advSpeed: "⚡ Швидкість",
 advReset: "✕ Скинути всі",theme:"ТЕМА",language:"МОВА",bio:"Біометричний захист",bioText:"Якщо увімкнено, при кожному відкритті застосунку буде запитуватися відбиток пальця, Face ID або Windows Hello.",close:"Закрити",favoritesCount:"Обрані дрони:", clearFavorites:"Очистити",bioLock:"Застосунок заблоковано",bioLockText:"Для доступу до Довідника БПЛА розблокуйте пристрій за допомогою біометрії.",bioUnlock:"Розблокувати",back:"НАЗАД",compareTitle:"Порівняння БПЛА",specs:{range:"Дальність",payload:"Корисне навантаження",speed:"Швидкість",wingspan:"Розмах крила",year:"Рік",status:"Статус",time:"Час польоту",altitude: "Висота",clearance: "Кліренс"},features:"Особливості:",tags:{recon:"Розвідка",attack:"Ударний",loiter:"Барраж","intercept":"Перехоплювач",fpv:"FPV",long:"Дальній",new:"Новий","bma-ua": "БМА",
     "bma-ru": "БМА"}};
-const UI_EN={title:"UAV FIELD GUIDE",subtitle:"",searchPlaceholder:"Search by name...",found:"Found: ",bpla:" UAVs",tabs:{ua:"🇺🇦 Ukrainian UAVs",ru:"🇷🇺 Russian UAVs",fav:"⭐ Favorites"},filters:{all:"All",recon:"Recon",attack:"Attack",loiter:"Loiter",fpv:"FPV",long:"Long Range","nrk-ua":"🇺🇦 GRC","raketa-ua":"🇺🇦 Missiles","nrk-ru":"🇷🇺 GRC","raketa-ru":"🇷🇺 Missiles","bma-ua": "🇺🇦 UMV",
+const UI_EN={title:"UAV FIELD GUIDE",subtitle:"",searchPlaceholder:"Search by name...",found:"Found: ",bpla:" UAVs",tabs:{ua:"🇺🇦 Ukrainian UAVs",ru:"🇷🇺 Russian UAVs",fav:"⭐ Favorites"},filters:{all:"All",recon:"Recon",attack:"Attack",loiter:"Loiter",fpv:"FPV",long:"Long Range","nrk-ua":"🇺🇦 GRC","raketa-ua":"🇺🇦 Missiles/Bombs","nrk-ru":"🇷🇺 GRC","raketa-ru":"🇷🇺 Missiles/Bombs","bma-ua": "🇺🇦 UMV",
                 "bma-ru": "🇷🇺 UMV"},view:{grid:"Grid",list:"List",icons:"Icons",images:"Images"},sortLabel:"Sort:",sort:{default:"Default",az:"A → Z",za:"Z → A",new:"Newest"},loading:"Loading...",selected:"Selected: ",clear:"Clear",favoritesCount:"Favorite UAVs:", clearFavorites:"Clear",compare:"Compare",footer:"UAV Field Guide · 2026 · Offline · Developed by Scout",settings:"Settings",advancedFilters: "Advanced filters",
 advYear: "📅 Release year",
 advRange: "📏 Range",
@@ -18842,8 +18842,8 @@ function getChangelogPrefix(name, isEn) {
 
     const country = inUa ? (isEn ? 'UA' : 'укр') : (isEn ? 'RU' : 'рос');
     const kinds = isEn
-        ? { nrk: 'UGV', raketa: 'MISSILE', bma: 'USV', uav: 'UAV' }
-        : { nrk: 'НРК', raketa: 'РАКЕТА', bma: 'БМА', uav: 'БпЛА' };
+        ? { nrk: 'UGV', raketa: 'MISSILE/BOMB', bma: 'USV', uav: 'UAV' }
+        : { nrk: 'НРК', raketa: 'РАКЕТА/БОМБА', bma: 'БМА', uav: 'БпЛА' };
     return country + ' ' + kinds[detectKind(drone)];
 }
 
@@ -21124,9 +21124,36 @@ async function loadDronesData() {
     }
 }
 
-// ============================================================
+// Сповіщення в шторці про оновлення бази (один раз на версію)
+// Сповіщення в шторці про оновлення бази (один раз на версію)
+async function notifyDataUpdate(newVersion) {
+    try {
+        const cap = window.Capacitor;
+        if (!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+        if (window.__bplaNotified === String(newVersion)) return;
+
+        const LN = cap.registerPlugin ? cap.registerPlugin('LocalNotifications')
+                                      : (cap.Plugins && cap.Plugins.LocalNotifications);
+        if (!LN) return;
+
+        let perm = await LN.checkPermissions();
+        if (perm.display !== 'granted') perm = await LN.requestPermissions();
+        if (perm.display !== 'granted') return;
+
+        const en = (localStorage.getItem('bpla_lang') || 'uk') === 'en';
+        await LN.schedule({ notifications: [{
+            id: 1001,
+            title: en ? 'Database update' : 'Оновлення бази даних',
+            body:  en ? 'New version available ' + newVersion
+                      : 'Доступна нова версія ' + newVersion
+        }]});
+        window.__bplaNotified = String(newVersion);
+    } catch (e) { /* тихо */ }
+}
+
+// ========================================================
 // ПЕРЕВІРКА ОНОВЛЕНЬ БАЗИ ДАНИХ (через кнопку 🔄)
-// ==========================================================
+// ======================================================
 async function checkForDataUpdates() {
     const btn = document.getElementById('updateDataBtn');
     if (!btn) return;
@@ -21438,32 +21465,6 @@ localStorage.removeItem('bpla_history_cleared');
     }
 }
 
-// Фонова перевірка наявності оновлень
-async function checkForUpdatesSilently() {
-    if (!navigator.onLine) return;
-
-    try {
-        const url = 'https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/data.json';
-        const response = await fetch(url + '?t=' + Date.now(), { 
-            cache: 'no-store',
-            signal: AbortSignal.timeout(5000) 
-        });
-        
-        if (!response.ok) throw new Error('Network error');
-        
-        const newData = await response.json();
-        const currentVersion = D.version || "0";
-        const newVersion = newData.version || "0";
-        const currentCount = D.ua.length + D.ru.length;
-        const newCount = newData.ua.length + newData.ru.length;
-
-        if (newVersion !== currentVersion || newCount !== currentCount) {
-            highlightUpdateButton();
-        }
-    } catch (e) {
-        console.log('Фонова перевірка оновлень не вдалася (можливо, офлайн):', e.message);
-    }
-}
 
 function removeUpdateHighlight() {
     const btn = document.getElementById('updateDataBtn');
@@ -21473,13 +21474,15 @@ function removeUpdateHighlight() {
     if (settingsBtn) settingsBtn.classList.remove('update-available');
 }
 
-function highlightUpdateButton() {
+function highlightUpdateButton(newVersion) {
+  
     const btn = document.getElementById('updateDataBtn');
     const settingsBtn = document.querySelector('#settingsModal button[onclick="checkForDataUpdates()"]');
-    
+
     if (btn) btn.classList.add('update-available');
     if (settingsBtn) settingsBtn.classList.add('update-available');
-}
+
+  }
 
 
 
@@ -23411,13 +23414,20 @@ async function checkForUpdatesSilently() {
         const newData = await response.json();
         const currentVersion = (typeof D !== 'undefined' && D.version) ? D.version : "0";
         const newVersion = newData.version || "0";
-        if (newVersion !== currentVersion) {
-            if (typeof highlightUpdateButton === 'function') highlightUpdateButton();
+       if (newVersion !== currentVersion) {
+            if (typeof highlightUpdateButton === 'function') highlightUpdateButton(newVersion);
+            notifyDataUpdate(newVersion);      // сповіщення у шторці
         }
     } catch (e) {
         // Тихо ігноруємо
     }
 }
+window.addEventListener('load', () => setTimeout(checkForUpdatesSilently, 3000));
+// повторні перевірки: при поверненні в додаток і раз на 10 хвилин
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkForUpdatesSilently();
+});
+setInterval(() => { if (!document.hidden) checkForUpdatesSilently(); }, 6 * 60 * 1000);
 // // ============================================================
 // 1. ЛОГІКА ДЛЯ ВИПАДАЮЧОГО МЕНЮ ІКОНОК (ВІДКРИТТЯ / ЗАКРИТТЯ)
 // ============================================================
