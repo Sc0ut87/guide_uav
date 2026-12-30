@@ -1,6 +1,23 @@
 {
   "history": [
     {
+      "date": "2026-12-30T12:41:08.908Z",
+      "version": "2.11",
+      "added": [
+        "БЕТАБ-500 (БАЗОВА / ШП / У)"
+      ],
+      "addedIds": [
+        "betab_500"
+      ],
+      "removed": [],
+      "removedIds": [],
+      "updated": [],
+      "versionChange": {
+        "from": "2.10",
+        "to": "2.11"
+      }
+    },
+    {
       "date": "2026-12-29T23:19:16.848Z",
       "version": "2.10",
       "added": [
