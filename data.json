@@ -1,5 +1,5 @@
 {
-   "version": "2.10",
+   "version": "2.11",
   "ua": [
     {
       "id": "neptun",
@@ -25278,6 +25278,78 @@
     "Other URP-3 spec (Sep 2026): 100 kg, 20 km/h, 100 h, 1600×1350 mm, clearance 250 mm, weight 260 kg"
   ],
   "i": "🚙",
+  "c": "ru"
+},
+{
+  "id":"betab_500",
+    "img": "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/betab_500.jpg",
+  "imgs": [
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/betab_500-2.jpg",
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/betab_500-3.jpg",
+ "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/betab_500-4.jpg"
+  ],
+  "n": "БЕТАБ-500 (БАЗОВА / ШП / У)",
+  "nr": "BETAB-500 (BASE / ShP / U)",
+  "t": "attack",
+  "tl": "Радянські/російські бетонобійні авіабомби (базова, штурмова, універсальна)",
+  "tl_en": "Soviet/Russian concrete-piercing aerial bombs (base, assault, universal)",
+  "tg": ["raketa-ru"],
+  "r": "БетАБ-500: 30–5000 м (висота сбросу); БетАБ-500ШП: 170–1000 м; БетАБ-500У: 150–20 000 м",
+  "r_en": "BETAB-500: 30–5000 m (release altitude); BETAB-500ShP: 170–1000 m; BETAB-500U: 150–20,000 m",
+  "kn": "БетАБ-500: ~76 кг (до 98 кг у тротиловому еквіваленті); БетАБ-500ШП: ~77 кг; БетАБ-500У: ~45 кг",
+  "kn_en": "BETAB-500: ~76 kg (up to 98 kg TNT equivalent); BETAB-500ShP: ~77 kg; BETAB-500U: ~45 kg",
+  "zm": "БетАБ-500: ~477 кг; БетАБ-500ШП: 380–424 кг; БетАБ-500У: ~510 кг",
+  "zm_en": "BETAB-500: ~477 kg; BETAB-500ShP: 380–424 kg; BETAB-500U: ~510 kg",
+  "sp": "швидкість носителя: БетАБ-500 600–1200 км/год; БетАБ-500ШП 700–1100 км/год; БетАБ-500У 500–2300 км/год",
+  "sp_en": "carrier speed: BETAB-500 600–1200 km/h; BETAB-500ShP 700–1100 km/h; BETAB-500U 500–2300 km/h",
+  "w": "БетАБ-500: 350 мм; БетАБ-500ШП: 325 мм; БетАБ-500У: 450 мм (діаметр корпусу)",
+  "w_en": "BETAB-500: 350 mm; BETAB-500ShP: 325 mm; BETAB-500U: 450 mm (body diameter)",
+  "l": "БетАБ-500: 2200–2230 мм; БетАБ-500ШП: 2500–2509 мм; БетАБ-500У: 2480 мм",
+  "l_en": "BETAB-500: 2200–2230 mm; BETAB-500ShP: 2500–2509 mm; BETAB-500U: 2480 mm",
+  "y": "1970-і – 2020-і",
+  "st": "Серійне виробництво / бойове застосування (зокрема в Сирії та Україні)",
+  "st_en": "Serial production / combat use (including Syria and Ukraine)",
+  "ft": "БетАБ-500: вільне падіння; БетАБ-500ШП: парашут + реактивний прискорювач; БетАБ-500У: парашут + реактивний прискорювач",
+  "ft_en": "BETAB-500: free fall; BETAB-500ShP: parachute + rocket booster; BETAB-500U: parachute + rocket booster",
+  "h": "пробиття: БетАБ-500 — до 1–1,2 м залізобетону; БетАБ-500ШП — до 0,55 м бетону/броні, 2–3 м ґрунту; БетАБ-500У — до 1,2 м залізобетону, до 3 м ґрунту",
+  "h_en": "penetration: BETAB-500 — up to 1–1.2 m reinforced concrete; BETAB-500ShP — up to 0.55 m concrete/armour, 2–3 m soil; BETAB-500U — up to 1.2 m reinforced concrete, up to 3 m soil",
+  "eng": "БетАБ-500: без двигуна; БетАБ-500ШП / БетАБ-500У: твердопаливний реактивний прискорювач",
+  "eng_en": "BETAB-500: no engine; BETAB-500ShP / BETAB-500U: solid-fuel rocket booster",
+  "mods": "БетАБ-500 (базова, вільнопадаюча); БетАБ-500ШП (штурмова, парашутна, для малих висот); БетАБ-500У (універсальна, парашут + прискорювач, весь діапазон висот)",
+  "mods_en": "BETAB-500 (base, free-fall); BETAB-500ShP (assault, parachute-retarded, low-altitude); BETAB-500U (universal, parachute + booster, full altitude range)",
+  "d": "БетАБ-500 — серія радянських/російських бетонобійних авіабомб, призначених для ураження залізобетонних укриттів, злітно-посадкових смуг, мостів та інших укріплених цілей. Існує у трьох основних модифікаціях. БетАБ-500 (базова) — класична толстостінна бомба з масивною бронебійною головною частиною та донним взривачем; не має ні парашута, ні двигуна, тому для набрання кінетичної енергії її скидають із середніх або великих висот (30–5000 м). БетАБ-500ШП (штурмова парашутна) — створена для прориву ППО на надмалих висотах (170–1000 м): після скидання розкривається тормозний парашут, який гальмує бомбу, переводить її в пікірування під кутом ~60° і дозволяє літаку вийти із зони ураження; потім парашут відстрілюється, вмикається твердопаливний реактивний прискорювач, який розганяє бомбу перед ударом. БетАБ-500У (універсальна) — розроблена для сучасних багатоцільових літаків (Су-34) і може скидатися як на малих висотах, так і на надзвуковій швидкості з висоти до 20 км; має збільшений діаметр (450 мм), стабілізуючий парашут (падіння під 90°) і потужний розгінний блок, через що маса ВР зменшена до ~45 кг. Пробиття: БетАБ-500 — до 1–1,2 м залізобетону; БетАБ-500ШП — до 0,55 м бетону/броні та 2–3 м ґрунту; БетАБ-500У — до 1,2 м залізобетону та до 3 м ґрунту. Усі три модифікації застосовувалися російською авіацією, зокрема в Сирії та під час війни в Україні. Найбільш резонансний випадок із БетАБ-500ШП — 20 квітня 2023 року в Белгороді, коли Су-34 «внештатно» скинув бомбу на міську вулицю.",
+  "d_en": "BETAB-500 is a series of Soviet/Russian concrete-piercing aerial bombs designed to destroy reinforced concrete shelters, runways, bridges, and other fortified targets. It exists in three main modifications. BETAB-500 (base) is a classic thick-walled bomb with a massive armour-piercing nose and bottom fuze; it has neither parachute nor engine, so it is released from medium or high altitudes (30–5000 m) to gain kinetic energy. BETAB-500ShP (assault, parachute-retarded) was created to break through air defences at ultra-low altitudes (170–1000 m): after release, a braking parachute deploys, slowing the bomb, putting it into a dive at about 60° and allowing the aircraft to leave the blast area; then the parachute is jettisoned and a solid-fuel rocket booster ignites, accelerating the bomb before impact. BETAB-500U (universal) was developed for modern multirole aircraft (Su-34) and can be released both at low altitudes and at supersonic speed from altitudes up to 20 km; it has an enlarged diameter (450 mm), a stabilising parachute (falling at 90°) and a powerful booster unit, which reduced the explosive mass to ~45 kg. Penetration: BETAB-500 — up to 1–1.2 m reinforced concrete; BETAB-500ShP — up to 0.55 m concrete/armour and 2–3 m soil; BETAB-500U — up to 1.2 m reinforced concrete and up to 3 m soil. All three modifications have been used by Russian aviation, including in Syria and during the war in Ukraine. The most high-profile incident involving BETAB-500ShP was on 20 April 2023 in Belgorod, when a Su-34 accidentally released a bomb onto a city street.",
+  "f": [
+    "Тип: бетонобійні авіабомби",
+    "БетАБ-500: базова, вільнопадаюча, маса ~477 кг, ВР ~76 кг",
+    "БетАБ-500ШП: штурмова, парашут + реактивний прискорювач, маса 380–424 кг, ВР ~77 кг",
+    "БетАБ-500У: універсальна, парашут + прискорювач, маса ~510 кг, ВР ~45 кг",
+    "Висота сбросу: 30–5000 м / 170–1000 м / 150–20 000 м",
+    "Швидкість носителя: 600–1200 / 700–1100 / 500–2300 км/год",
+    "Довжина: 2200–2230 / 2500–2509 / 2480 мм",
+    "Діаметр: 350 / 325 / 450 мм",
+    "Пробиття: до 1–1,2 м / до 0,55 м / до 1,2 м залізобетону",
+    "БетАБ-500ШП: 2–3 м ґрунту",
+    "БетАБ-500У: до 3 м ґрунту",
+    "БетАБ-500ШП: застосовувалася в Сирії та Україні",
+    "Белгород, 20.04.2023: інцидент із Су-34"
+  ],
+  "f_en": [
+    "Type: concrete-piercing aerial bombs",
+    "BETAB-500: base, free-fall, weight ~477 kg, explosive ~76 kg",
+    "BETAB-500ShP: assault, parachute + rocket booster, weight 380–424 kg, explosive ~77 kg",
+    "BETAB-500U: universal, parachute + booster, weight ~510 kg, explosive ~45 kg",
+    "Release altitude: 30–5000 m / 170–1000 m / 150–20,000 m",
+    "Carrier speed: 600–1200 / 700–1100 / 500–2300 km/h",
+    "Length: 2200–2230 / 2500–2509 / 2480 mm",
+    "Diameter: 350 / 325 / 450 mm",
+    "Penetration: up to 1–1.2 m / up to 0.55 m / up to 1.2 m reinforced concrete",
+    "BETAB-500ShP: 2–3 m soil",
+    "BETAB-500U: up to 3 m soil",
+    "BETAB-500ShP: used in Syria and Ukraine",
+    "Belgorod, 20.04.2023: Su-34 incident"
+  ],
+  "i": "💣",
   "c": "ru"
 }
   ]
