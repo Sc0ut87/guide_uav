@@ -1,6 +1,23 @@
 {
   "history": [
     {
+      "date": "2026-12-31T16:45:55.722Z",
+      "version": "2.13",
+      "added": [
+        "ДЖОКЕР-10"
+      ],
+      "addedIds": [
+        "joker_10"
+      ],
+      "removed": [],
+      "removedIds": [],
+      "updated": [],
+      "versionChange": {
+        "from": "2.12",
+        "to": "2.13"
+      }
+    },
+    {
       "date": "2026-12-31T15:16:21.165Z",
       "version": "2.12",
       "added": [
