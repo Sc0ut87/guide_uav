@@ -1,6 +1,27 @@
 {
   "history": [
     {
+      "date": "2026-12-31T15:16:21.165Z",
+      "version": "2.12",
+      "added": [
+        "ШВІДУН",
+        "СКАЙРІПЕР МІНОТАВР",
+        "БЕШКЕТ"
+      ],
+      "addedIds": [
+        "shvidun",
+        "skyriper_minotaur",
+        "beshket"
+      ],
+      "removed": [],
+      "removedIds": [],
+      "updated": [],
+      "versionChange": {
+        "from": "2.11",
+        "to": "2.12"
+      }
+    },
+    {
       "date": "2026-12-30T12:41:08.908Z",
       "version": "2.11",
       "added": [
