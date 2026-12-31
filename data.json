@@ -1,5 +1,5 @@
 {
-   "version": "2.12",
+   "version": "2.13",
   "ua": [
     {
       "id": "neptun",
@@ -25586,6 +25586,76 @@
     "Belgorod, 20.04.2023: Su-34 incident"
   ],
   "i": "💣",
+  "c": "ru"
+},
+{
+  "id": "joker_10",
+  "img": "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/joker_10.jpg",
+  "imgs": [
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/joker_10-2.jpg",
+    "https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/joker_10-3.jpg",
+"https://raw.githubusercontent.com/Sc0ut87/guide_uav/main/images/joker_10-4.jpg"
+  ],
+  "n": "ДЖОКЕР-10",
+  "nr": "JOKER-10",
+  "t": "fpv",
+  "tl": "Російський 10-дюймовий FPV-квадрокоптер (камікадзе / перехоплювач)",
+  "tl_en": "Russian 10-inch FPV quadcopter (kamikaze / interceptor)",
+  "tg": ["fpv", "attack", "interceptor"],
+  "r": "до 5 км (дальність польоту за каталогом МАКС); точна дальність радіозв'язку не розголошується",
+  "r_en": "up to 5 km (flight range per MAKS catalogue); exact radio link range not disclosed",
+  "kn": "до 5 кг (корисне навантаження); до 8 кг (максимальна за каталогом МАКС)",
+  "kn_en": "up to 5 kg (payload); up to 8 kg (maximum per MAKS catalogue)",
+  "zm": "не розголошується",
+  "zm_en": "not disclosed",
+  "sp": "200 км/год (без вантажу); 100 км/год (з вантажем)",
+  "sp_en": "200 km/h (without payload); 100 km/h (with payload)",
+  "w": "Квадрокоптер (10-дюймова рама)",
+  "w_en": "Quadcopter (10-inch frame)",
+  "l": "не розголошується",
+  "l_en": "not disclosed",
+  "y": "2024–2026",
+  "st": "Серійне виробництво / бойове застосування (з 2024)",
+  "st_en": "Serial production / combat use (since 2024)",
+  "ft": "з БЧ 6–7 хв; пустий 25 хв (за каталогом МАКС); точний час не розголошується",
+  "ft_en": "with warhead 6–7 min; empty 25 min (per MAKS catalogue); exact time not disclosed",
+  "h": "не розголошується",
+  "h_en": "not disclosed",
+  "eng": "електричний (квадрокоптер); управління TBS Crossfire або ELRS (за каталогом МАКС)",
+  "eng_en": "electric (quadcopter); control TBS Crossfire or ELRS (per MAKS catalogue)",
+  "mods": "Джокер-10 (камікадзе / перехоплювач); режим гібернації (до 1 міс. літо / 1 тиж. зима)",
+  "mods_en": "Joker-10 (kamikaze / interceptor); hibernation mode (up to 1 month summer / 1 week winter)",
+  "d": "«Джокер-10» — російський 10-дюймовий багатоцільовий FPV-квадрокоптер (камікадзе та перехоплювач), розроблений компанією ТОВ «Центр комплексних безпілотних рішень» (ЦКБР, м. Жуковський). Заявлені характеристики: корисне навантаження до 5 кг, максимальна швидкість 200 км/год (з вантажем 100 км/год). Головні особливості: модуль «гібернації», який дозволяє дистанційно повністю знеструмити дрон і залишити його в засідці до місяця влітку або до тижня взимку (апарат не випромінює радіосигналів і майже не виявляється засобами РЕР), та драйвер електродетонатора, що забезпечує самознищення при спробі захоплення, за таймером, ударом або командою пілота. «Джокер-10» адаптований для ролі перехоплювача ППО: використовуються спеціальні бойові частини з готовими уражаючими елементами (до 6 зарядів) або таран завдяки швидкості до 200 км/год. Також може використовуватися як носій спецзасобів (РХБ-розвідка). За даними ГУР МО України (травень 2026), зафіксовано 215 одиниць «Джокер-10». За каталогом МАКС, можлива інша конфігурація: швидкість 130–150 км/год, дальність до 5 км, час польоту з БЧ 6–7 хв, пустий 25 хв, управління TBS Crossfire або ELRS.",
+  "d_en": "Joker-10 is a Russian 10-inch multi-role FPV quadcopter (kamikaze and interceptor) developed by LLC «Center for Integrated Unmanned Solutions» (TsKBR, Zhukovsky). Claimed specifications: payload up to 5 kg, maximum speed 200 km/h (100 km/h with payload). Key features: a «hibernation» module that allows the drone to be remotely fully de-energised and left in ambush for up to a month in summer or a week in winter (the aircraft emits no radio signals and is almost undetectable by electronic reconnaissance), and an electric detonator driver providing self-destruction upon attempted capture, by timer, impact, or pilot command. Joker-10 is adapted for the air-defence interceptor role: special warheads with pre-formed fragments (up to 6 charges) or ramming at speeds up to 200 km/h are used. It can also serve as a carrier for special equipment (CBRN reconnaissance). According to Ukraine's Defence Intelligence (May 2026), 215 Joker-10 units have been recorded. Per the MAKS catalogue, another configuration is possible: speed 130–150 km/h, range up to 5 km, flight time with warhead 6–7 min, empty 25 min, control TBS Crossfire or ELRS.",
+  "f": [
+    "Тип: 10-дюймовий FPV-квадрокоптер (камікадзе / перехоплювач)",
+    "Розробник: ТОВ «ЦКБР» (Жуковський, РФ)",
+    "Корисне навантаження: до 5 кг (до 8 кг макс. за каталогом МАКС)",
+    "Швидкість: 200 км/год (без вантажу); 100 км/год (з вантажем)",
+    "Режим гібернації: до 1 місяця влітку / до 1 тижня взимку",
+    "Драйвер електродетонатора: самознищення (таймер, удар, команда, спроба розкриття)",
+    "Перехоплювач ППО: БЧ з готовими уражаючими елементами (до 6 зарядів) або таран",
+    "РХБ-розвідка: носій спецзасобів",
+    "Дальність: до 5 км (за каталогом МАКС)",
+    "Час польоту: 6–7 хв з БЧ; 25 хв пустий (за каталогом МАКС)",
+    "Управління: TBS Crossfire або ELRS (за каталогом МАКС)",
+    "ГУР МО України: 215 одиниць (травень 2026)"
+  ],
+  "f_en": [
+    "Type: 10-inch FPV quadcopter (kamikaze / interceptor)",
+    "Developer: LLC «TsKBR» (Zhukovsky, Russia)",
+    "Payload: up to 5 kg (up to 8 kg max per MAKS catalogue)",
+    "Speed: 200 km/h (without payload); 100 km/h (with payload)",
+    "Hibernation mode: up to 1 month summer / 1 week winter",
+    "Electric detonator driver: self-destruct (timer, impact, command, tamper)",
+    "Air-defence interceptor: warhead with pre-formed fragments (up to 6 charges) or ramming",
+    "CBRN reconnaissance: special equipment carrier",
+    "Range: up to 5 km (per MAKS catalogue)",
+    "Flight time: 6–7 min with warhead; 25 min empty (per MAKS catalogue)",
+    "Control: TBS Crossfire or ELRS (per MAKS catalogue)",
+    "Ukraine's Defence Intelligence: 215 units (May 2026)"
+  ],
+  "i": "🃏",
   "c": "ru"
 }
   ]
